@@ -94,6 +94,11 @@ public IActionResult Login()
 {
     return View();
 }
+public IActionResult AccessDenied()
+{
+    Response.StatusCode = 403;
+    return View();
+}
 
 [HttpPost]
 [Authorize]
