@@ -26,6 +26,17 @@ namespace VeterinaryClinicManagementSystem.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
 {
     base.OnModelCreating(modelBuilder);
+    modelBuilder.Entity<Appointment>()
+    .HasOne(a => a.Service)
+    .WithMany()
+    .HasForeignKey(a => a.ServiceId)
+    .OnDelete(DeleteBehavior.Restrict);
+
+    modelBuilder.Entity<VeterinarianService>()
+    .HasOne(vs => vs.Service)
+    .WithMany()
+    .HasForeignKey(vs => vs.ServiceId)
+    .OnDelete(DeleteBehavior.Restrict);
 
     modelBuilder.Entity<VeterinarianSpecialization>()
         .HasKey(vs => new

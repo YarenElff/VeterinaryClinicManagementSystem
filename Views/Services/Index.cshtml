@@ -33,9 +33,15 @@ else
                     <td>@service.Price.ToString("N2")</td>
                     <td>
                         <a asp-action="Edit"
-                            asp-route-id="@service.Id"
-                            class="btn btn-warning btn-sm">
+                        asp-route-id="@service.Id"
+                        class="btn btn-warning btn-sm">
                             Düzenle
+                        </a>
+
+                        <a asp-action="Delete"
+                        asp-route-id="@service.Id"
+                        class="btn btn-danger btn-sm">
+                            Sil
                         </a>
                     </td>
                 </tr>

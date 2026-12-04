@@ -49,6 +49,8 @@ namespace VeterinaryClinicManagementSystem.Controllers
         {
             return View();
         }
+
+        [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
             var service = await _serviceService.GetByIdAsync(id);
@@ -69,36 +71,72 @@ namespace VeterinaryClinicManagementSystem.Controllers
             return View(model);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var service = await _serviceService.GetByIdAsync(id);
+
+            if (service == null)
+            {
+                return NotFound();
+            }
+
+            return View(service);
+        }
+
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed([FromRoute] int id)
+        {
+            var service = await _serviceService.GetByIdAsync(id);
+
+            if (service == null)
+            {
+                return NotFound();
+            }
+
+            var errorMessage = await _serviceService.DeleteAsync(id);
+
+            if (errorMessage != null)
+            {
+                ModelState.AddModelError(string.Empty, errorMessage);
+
+                return View("Delete", service);
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+
         [HttpPost]
-[ValidateAntiForgeryToken]
-public async Task<IActionResult> Edit(int id, ServiceEditViewModel model)
-{
-    if (id != model.Id)
-    {
-        return BadRequest();
-    }
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit([FromRoute] int id, ServiceEditViewModel model)
+        {
+            if (id != model.Id)
+            {
+                return BadRequest();
+            }
 
-    if (!ModelState.IsValid)
-    {
-        return View(model);
-    }
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
 
-    var service = new Service
-    {
-        Id = model.Id,
-        Name = model.Name,
-        DurationMinutes = model.DurationMinutes!.Value,
-        Price = model.Price!.Value
-    };
+            var service = new Service
+            {
+                Id = model.Id,
+                Name = model.Name,
+                DurationMinutes = model.DurationMinutes!.Value,
+                Price = model.Price!.Value
+            };
 
-    var result = await _serviceService.UpdateAsync(service);
+            var result = await _serviceService.UpdateAsync(service);
 
-    if (!result)
-    {
-        return NotFound();
-    }
+            if (!result)
+            {
+                return NotFound();
+            }
 
-    return RedirectToAction(nameof(Index));
-}
+            return RedirectToAction(nameof(Index));
+        }
     }
 }
