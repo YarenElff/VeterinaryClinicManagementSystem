@@ -22,6 +22,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<ServiceService>();
+builder.Services.AddScoped<VeterinarianManagementService>();
 
 var app = builder.Build();
 
