@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using VeterinaryClinicManagementSystem.Data;
 using Microsoft.AspNetCore.Identity;
 using VeterinaryClinicManagementSystem.Models;
+using VeterinaryClinicManagementSystem.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -20,6 +21,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<ServiceService>();
 
 var app = builder.Build();
 
