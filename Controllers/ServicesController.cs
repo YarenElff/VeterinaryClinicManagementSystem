@@ -49,5 +49,56 @@ namespace VeterinaryClinicManagementSystem.Controllers
         {
             return View();
         }
+        public async Task<IActionResult> Edit(int id)
+        {
+            var service = await _serviceService.GetByIdAsync(id);
+
+            if (service == null)
+            {
+                return NotFound();
+            }
+
+            var model = new ServiceEditViewModel
+            {
+                Id = service.Id,
+                Name = service.Name,
+                DurationMinutes = service.DurationMinutes,
+                Price = service.Price
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> Edit(int id, ServiceEditViewModel model)
+{
+    if (id != model.Id)
+    {
+        return BadRequest();
+    }
+
+    if (!ModelState.IsValid)
+    {
+        return View(model);
+    }
+
+    var service = new Service
+    {
+        Id = model.Id,
+        Name = model.Name,
+        DurationMinutes = model.DurationMinutes!.Value,
+        Price = model.Price!.Value
+    };
+
+    var result = await _serviceService.UpdateAsync(service);
+
+    if (!result)
+    {
+        return NotFound();
+    }
+
+    return RedirectToAction(nameof(Index));
+}
     }
 }

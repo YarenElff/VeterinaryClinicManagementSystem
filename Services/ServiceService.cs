@@ -23,5 +23,29 @@ namespace VeterinaryClinicManagementSystem.Services
             _context.Services.Add(service);
             await _context.SaveChangesAsync();
         }
+
+        public async Task<Service?> GetByIdAsync(int id)
+        {
+            return await _context.Services.FindAsync(id);
+        }
+
+        public async Task<bool> UpdateAsync(Service service)
+{
+    var existingService = await _context.Services
+        .FindAsync(service.Id);
+
+    if (existingService == null)
+    {
+        return false;
+    }
+
+    existingService.Name = service.Name;
+    existingService.DurationMinutes = service.DurationMinutes;
+    existingService.Price = service.Price;
+
+    await _context.SaveChangesAsync();
+
+    return true;
+}
     }
 }
