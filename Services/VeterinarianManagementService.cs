@@ -30,6 +30,13 @@ namespace VeterinaryClinicManagementSystem.Services
                 .ToListAsync();
         }
 
+        public async Task<Veterinarian?> GetByIdAsync(int id)
+        {
+            return await _context.Veterinarians
+                .Include(v => v.ApplicationUser)
+                .FirstOrDefaultAsync(v => v.Id == id);
+        }
+
         public async Task<IdentityResult> CreateAsync(
         VeterinarianCreateViewModel model)
         {
@@ -94,5 +101,55 @@ namespace VeterinaryClinicManagementSystem.Services
 
             return IdentityResult.Success;
         }
+
+        public async Task<IdentityResult> UpdateAsync(
+    VeterinarianEditViewModel model)
+{
+    var veterinarian = await GetByIdAsync(model.Id);
+
+    if (veterinarian == null)
+    {
+        return IdentityResult.Failed(new IdentityError
+        {
+            Description = "Veteriner bulunamadı."
+        });
+    }
+
+    var adminEmail = _configuration["Admin:Email"];
+
+    if (string.Equals(model.Email, adminEmail,
+        StringComparison.OrdinalIgnoreCase))
+    {
+        return IdentityResult.Failed(new IdentityError
+        {
+            Description = "Bu e-posta adresi admin hesabına ayrılmıştır."
+        });
+    }
+
+    var user = veterinarian.ApplicationUser;
+
+    var existingUser = await _userManager
+        .FindByEmailAsync(model.Email);
+
+    if (existingUser != null && existingUser.Id != user.Id)
+    {
+        return IdentityResult.Failed(new IdentityError
+        {
+            Description = "Bu e-posta adresi zaten kullanılmaktadır."
+        });
+    }
+
+    user.FirstName = model.FirstName;
+    user.LastName = model.LastName;
+
+    if (user.Email != model.Email)
+    {
+        user.Email = model.Email;
+        user.UserName = model.Email;
+        user.EmailConfirmed = false;
+    }
+
+    return await _userManager.UpdateAsync(user);
+}
     }
 }

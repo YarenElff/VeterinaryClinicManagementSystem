@@ -30,6 +30,69 @@ namespace VeterinaryClinicManagementSystem.Controllers
             return View();
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var veterinarian = await _veterinarianService
+                .GetByIdAsync(id);
+
+            if (veterinarian == null)
+            {
+                return NotFound();
+            }
+
+            var model = new VeterinarianEditViewModel
+            {
+                Id = veterinarian.Id,
+                FirstName = veterinarian.ApplicationUser.FirstName,
+                LastName = veterinarian.ApplicationUser.LastName,
+                Email = veterinarian.ApplicationUser.Email!
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> Edit(
+    [FromRoute] int id,
+    VeterinarianEditViewModel model)
+{
+    if (id != model.Id)
+    {
+        return BadRequest();
+    }
+
+    var veterinarian = await _veterinarianService
+        .GetByIdAsync(id);
+
+    if (veterinarian == null)
+    {
+        return NotFound();
+    }
+
+    if (!ModelState.IsValid)
+    {
+        return View(model);
+    }
+
+    var result = await _veterinarianService
+        .UpdateAsync(model);
+
+    if (result.Succeeded)
+    {
+        return RedirectToAction(nameof(Index));
+    }
+
+    foreach (var error in result.Errors)
+    {
+        ModelState.AddModelError(
+            string.Empty, error.Description);
+    }
+
+    return View(model);
+}
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(

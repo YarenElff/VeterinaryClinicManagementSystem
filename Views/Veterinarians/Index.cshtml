@@ -21,6 +21,7 @@ else
                 <th>Ad</th>
                 <th>Soyad</th>
                 <th>E-posta</th>
+                <th>İşlemler</th>
             </tr>
         </thead>
         <tbody>
@@ -30,6 +31,13 @@ else
                     <td>@veterinarian.ApplicationUser.FirstName</td>
                     <td>@veterinarian.ApplicationUser.LastName</td>
                     <td>@veterinarian.ApplicationUser.Email</td>
+                    <td>
+                        <a asp-action="Edit"
+                        asp-route-id="@veterinarian.Id"
+                        class="btn btn-warning btn-sm">
+                            Düzenle
+                        </a>
+                    </td>
                 </tr>
             }
         </tbody>
