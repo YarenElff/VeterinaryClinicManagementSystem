@@ -24,38 +24,44 @@ namespace VeterinaryClinicManagementSystem.Data
         public DbSet<Appointment> Appointments { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
-{
-    base.OnModelCreating(modelBuilder);
-    modelBuilder.Entity<Appointment>()
-    .HasOne(a => a.Service)
-    .WithMany()
-    .HasForeignKey(a => a.ServiceId)
-    .OnDelete(DeleteBehavior.Restrict);
-
-    modelBuilder.Entity<VeterinarianService>()
-    .HasOne(vs => vs.Service)
-    .WithMany()
-    .HasForeignKey(vs => vs.ServiceId)
-    .OnDelete(DeleteBehavior.Restrict);
-
-    modelBuilder.Entity<VeterinarianSpecialization>()
-        .HasKey(vs => new
         {
-            vs.VeterinarianId,
-            vs.SpecializationId
-        });
+            base.OnModelCreating(modelBuilder);
+            modelBuilder.Entity<Appointment>()
+            .HasOne(a => a.Service)
+            .WithMany()
+            .HasForeignKey(a => a.ServiceId)
+            .OnDelete(DeleteBehavior.Restrict);
 
-    modelBuilder.Entity<VeterinarianService>()
-        .HasKey(vs => new
-        {
-            vs.VeterinarianId,
-            vs.ServiceId
-        });
+            modelBuilder.Entity<VeterinarianService>()
+            .HasOne(vs => vs.Service)
+            .WithMany()
+            .HasForeignKey(vs => vs.ServiceId)
+            .OnDelete(DeleteBehavior.Restrict);
 
-    modelBuilder.Entity<Veterinarian>()
-        .HasOne(v => v.ApplicationUser)
-        .WithOne()
-        .HasForeignKey<Veterinarian>(v => v.ApplicationUserId);
-}
+            modelBuilder.Entity<Appointment>()
+            .HasOne(a => a.Veterinarian)
+            .WithMany()
+            .HasForeignKey(a => a.VeterinarianId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<VeterinarianSpecialization>()
+                .HasKey(vs => new
+                {
+                    vs.VeterinarianId,
+                    vs.SpecializationId
+                });
+
+            modelBuilder.Entity<VeterinarianService>()
+                .HasKey(vs => new
+                {
+                    vs.VeterinarianId,
+                    vs.ServiceId
+                });
+
+            modelBuilder.Entity<Veterinarian>()
+                .HasOne(v => v.ApplicationUser)
+                .WithOne()
+                .HasForeignKey<Veterinarian>(v => v.ApplicationUserId);
+        }
     }
 }

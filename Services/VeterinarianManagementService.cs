@@ -103,53 +103,117 @@ namespace VeterinaryClinicManagementSystem.Services
         }
 
         public async Task<IdentityResult> UpdateAsync(
-    VeterinarianEditViewModel model)
-{
-    var veterinarian = await GetByIdAsync(model.Id);
-
-    if (veterinarian == null)
-    {
-        return IdentityResult.Failed(new IdentityError
+        VeterinarianEditViewModel model)
         {
-            Description = "Veteriner bulunamadı."
-        });
-    }
+            var veterinarian = await GetByIdAsync(model.Id);
 
-    var adminEmail = _configuration["Admin:Email"];
+            if (veterinarian == null)
+            {
+                return IdentityResult.Failed(new IdentityError
+                {
+                    Description = "Veteriner bulunamadı."
+                });
+            }
 
-    if (string.Equals(model.Email, adminEmail,
-        StringComparison.OrdinalIgnoreCase))
-    {
-        return IdentityResult.Failed(new IdentityError
+            var adminEmail = _configuration["Admin:Email"];
+
+            if (string.Equals(model.Email, adminEmail,
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return IdentityResult.Failed(new IdentityError
+                {
+                    Description = "Bu e-posta adresi admin hesabına ayrılmıştır."
+                });
+            }
+
+            var user = veterinarian.ApplicationUser;
+
+            var existingUser = await _userManager
+                .FindByEmailAsync(model.Email);
+
+            if (existingUser != null && existingUser.Id != user.Id)
+            {
+                return IdentityResult.Failed(new IdentityError
+                {
+                    Description = "Bu e-posta adresi zaten kullanılmaktadır."
+                });
+            }
+
+            user.FirstName = model.FirstName;
+            user.LastName = model.LastName;
+
+            if (user.Email != model.Email)
+            {
+                user.Email = model.Email;
+                user.UserName = model.Email;
+                user.EmailConfirmed = false;
+            }
+
+            return await _userManager.UpdateAsync(user);
+        }
+
+        public async Task<string?> DeleteAsync(int id)
         {
-            Description = "Bu e-posta adresi admin hesabına ayrılmıştır."
-        });
-    }
+            var veterinarian = await GetByIdAsync(id);
 
-    var user = veterinarian.ApplicationUser;
+            if (veterinarian == null)
+            {
+                return "Veteriner bulunamadı.";
+            }
 
-    var existingUser = await _userManager
-        .FindByEmailAsync(model.Email);
+            var hasAppointments = await _context.Appointments
+                .AnyAsync(a => a.VeterinarianId == id);
 
-    if (existingUser != null && existingUser.Id != user.Id)
-    {
-        return IdentityResult.Failed(new IdentityError
-        {
-            Description = "Bu e-posta adresi zaten kullanılmaktadır."
-        });
-    }
+            if (hasAppointments)
+            {
+                return "Bu veterinere bağlı randevular bulunduğu için veteriner silinemez.";
+            }
 
-    user.FirstName = model.FirstName;
-    user.LastName = model.LastName;
+            var user = veterinarian.ApplicationUser;
 
-    if (user.Email != model.Email)
-    {
-        user.Email = model.Email;
-        user.UserName = model.Email;
-        user.EmailConfirmed = false;
-    }
+            if (await _userManager.IsInRoleAsync(user, "Admin") ||
+                await _userManager.IsInRoleAsync(user, "Uye"))
+            {
+                return "Bu kullanıcı hesabı başka bir role sahip olduğu için silinemez.";
+            }
 
-    return await _userManager.UpdateAsync(user);
-}
+            var hasPets = await _context.Pets
+                .AnyAsync(p => p.OwnerId == user.Id);
+
+            if (hasPets)
+            {
+                return "Bu kullanıcıya bağlı evcil hayvanlar bulunduğu için hesap silinemez.";
+            }
+
+            await using var transaction = await _context.Database
+                .BeginTransactionAsync();
+
+            try
+            {
+                _context.Veterinarians.Remove(veterinarian);
+
+                await _context.SaveChangesAsync();
+
+                var result = await _userManager.DeleteAsync(user);
+
+                if (!result.Succeeded)
+                {
+                    await transaction.RollbackAsync();
+
+                    return string.Join(" ",
+                        result.Errors.Select(e => e.Description));
+                }
+
+                await transaction.CommitAsync();
+
+                return null;
+            }
+            catch (DbUpdateException)
+            {
+                await transaction.RollbackAsync();
+
+                return "İlişkili kayıtlar veya veritabanı hatası nedeniyle veteriner silinemedi.";
+            }
+        }
     }
 }

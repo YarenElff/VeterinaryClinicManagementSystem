@@ -519,7 +519,7 @@ namespace VeterinaryClinicManagementSystem.Migrations
                     b.HasOne("VeterinaryClinicManagementSystem.Models.Veterinarian", "Veterinarian")
                         .WithMany()
                         .HasForeignKey("VeterinarianId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Pet");

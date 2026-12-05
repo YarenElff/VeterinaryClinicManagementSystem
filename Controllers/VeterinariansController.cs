@@ -117,5 +117,46 @@ public async Task<IActionResult> Edit(
 
             return View(model);
         }
+
+        [HttpGet]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var veterinarian = await _veterinarianService
+                .GetByIdAsync(id);
+
+            if (veterinarian == null)
+            {
+                return NotFound();
+            }
+
+            return View(veterinarian);
+        }
+
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(
+            [FromRoute] int id)
+        {
+            var veterinarian = await _veterinarianService
+                .GetByIdAsync(id);
+
+            if (veterinarian == null)
+            {
+                return NotFound();
+            }
+
+            var errorMessage = await _veterinarianService
+                .DeleteAsync(id);
+
+            if (errorMessage != null)
+            {
+                ModelState.AddModelError(
+                    string.Empty, errorMessage);
+
+                return View("Delete", veterinarian);
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }
