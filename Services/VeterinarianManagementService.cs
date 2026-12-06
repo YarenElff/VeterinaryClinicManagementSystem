@@ -37,6 +37,71 @@ namespace VeterinaryClinicManagementSystem.Services
                 .FirstOrDefaultAsync(v => v.Id == id);
         }
 
+        public async Task<VeterinarianSpecializationsViewModel?> GetSpecializationsAsync(int id)
+        {
+            var veterinarian = await GetByIdAsync(id);
+
+            if (veterinarian == null)
+            {
+                return null;
+            }
+
+            return new VeterinarianSpecializationsViewModel
+            {
+                Id = veterinarian.Id,
+                VeterinarianName = $"{veterinarian.ApplicationUser.FirstName} {veterinarian.ApplicationUser.LastName}",
+                AvailableSpecializations = await _context.Specializations
+                    .OrderBy(s => s.Name)
+                    .ToListAsync(),
+                SelectedSpecializationIds = await _context.VeterinarianSpecializations
+                    .Where(vs => vs.VeterinarianId == id)
+                    .Select(vs => vs.SpecializationId)
+                    .ToListAsync()
+            };
+        }
+
+        public async Task<string?> UpdateSpecializationsAsync(
+            int id, IEnumerable<int> specializationIds)
+        {
+            var selectedIds = specializationIds.ToHashSet();
+
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+
+            if (!await _context.Veterinarians.AnyAsync(v => v.Id == id))
+            {
+                return "Veteriner bulunamadı.";
+            }
+
+            var validCount = await _context.Specializations
+                .CountAsync(s => selectedIds.Contains(s.Id));
+
+            if (validCount != selectedIds.Count)
+            {
+                return "Seçilen uzmanlık alanlarından en az biri geçersiz.";
+            }
+
+            var currentAssignments = await _context.VeterinarianSpecializations
+                .Where(vs => vs.VeterinarianId == id)
+                .ToListAsync();
+
+            var currentIds = currentAssignments.Select(vs => vs.SpecializationId).ToHashSet();
+
+            _context.VeterinarianSpecializations.RemoveRange(
+                currentAssignments.Where(vs => !selectedIds.Contains(vs.SpecializationId)));
+
+            _context.VeterinarianSpecializations.AddRange(
+                selectedIds.Except(currentIds).Select(specializationId => new VeterinarianSpecialization
+                {
+                    VeterinarianId = id,
+                    SpecializationId = specializationId
+                }));
+
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return null;
+        }
+
         public async Task<IdentityResult> CreateAsync(
         VeterinarianCreateViewModel model)
         {

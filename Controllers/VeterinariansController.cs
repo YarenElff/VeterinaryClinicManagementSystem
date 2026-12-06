@@ -25,6 +25,53 @@ namespace VeterinaryClinicManagementSystem.Controllers
         }
 
         [HttpGet]
+        public async Task<IActionResult> Specializations([FromRoute] int id)
+        {
+            var model = await _veterinarianService.GetSpecializationsAsync(id);
+
+            if (model == null)
+            {
+                return NotFound();
+            }
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Specializations(
+            [FromRoute] int id, [FromForm] VeterinarianSpecializationsViewModel model)
+        {
+            if (id != model.Id)
+            {
+                return BadRequest();
+            }
+
+            var page = await _veterinarianService.GetSpecializationsAsync(id);
+
+            if (page == null)
+            {
+                return NotFound();
+            }
+
+            if (ModelState.IsValid)
+            {
+                var errorMessage = await _veterinarianService.UpdateSpecializationsAsync(
+                    id, model.SelectedSpecializationIds);
+
+                if (errorMessage == null)
+                {
+                    return RedirectToAction(nameof(Index));
+                }
+
+                ModelState.AddModelError(string.Empty, errorMessage);
+            }
+
+            page.SelectedSpecializationIds = model.SelectedSpecializationIds;
+            return View(page);
+        }
+
+        [HttpGet]
         public IActionResult Create()
         {
             return View();
