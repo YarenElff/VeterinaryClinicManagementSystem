@@ -105,5 +105,41 @@ namespace VeterinaryClinicManagementSystem.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+
+        [HttpGet]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var specialization = await _specializationService.GetByIdAsync(id);
+
+            if (specialization == null)
+            {
+                return NotFound();
+            }
+
+            return View(specialization);
+        }
+
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed([FromRoute] int id)
+        {
+            var specialization = await _specializationService.GetByIdAsync(id);
+
+            if (specialization == null)
+            {
+                return NotFound();
+            }
+
+            var errorMessage = await _specializationService.DeleteAsync(id);
+
+            if (errorMessage != null)
+            {
+                ModelState.AddModelError(string.Empty, errorMessage);
+
+                return View("Delete", specialization);
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

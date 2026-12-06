@@ -49,5 +49,35 @@ namespace VeterinaryClinicManagementSystem.Services
 
             return true;
         }
+
+        public async Task<string?> DeleteAsync(int id)
+        {
+            var specialization = await _context.Specializations.FindAsync(id);
+
+            if (specialization == null)
+            {
+                return "Uzmanlık alanı bulunamadı.";
+            }
+
+            var hasVeterinarians = await _context.VeterinarianSpecializations
+                .AnyAsync(vs => vs.SpecializationId == id);
+
+            if (hasVeterinarians)
+            {
+                return "Bu uzmanlık alanı veteriner hekimlere atandığı için silinemez.";
+            }
+
+            _context.Specializations.Remove(specialization);
+
+            try
+            {
+                await _context.SaveChangesAsync();
+                return null;
+            }
+            catch (DbUpdateException)
+            {
+                return "İlişkili kayıtlar veya veritabanı hatası nedeniyle uzmanlık alanı silinemedi.";
+            }
+        }
     }
 }

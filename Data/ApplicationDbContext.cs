@@ -45,6 +45,12 @@ namespace VeterinaryClinicManagementSystem.Data
             .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<VeterinarianSpecialization>()
+            .HasOne(vs => vs.Specialization)
+            .WithMany()
+            .HasForeignKey(vs => vs.SpecializationId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<VeterinarianSpecialization>()
                 .HasKey(vs => new
                 {
                     vs.VeterinarianId,

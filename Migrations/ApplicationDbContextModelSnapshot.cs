@@ -597,7 +597,7 @@ namespace VeterinaryClinicManagementSystem.Migrations
                     b.HasOne("VeterinaryClinicManagementSystem.Models.Specialization", "Specialization")
                         .WithMany()
                         .HasForeignKey("SpecializationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("VeterinaryClinicManagementSystem.Models.Veterinarian", "Veterinarian")
