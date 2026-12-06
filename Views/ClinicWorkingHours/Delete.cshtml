@@ -1,0 +1,25 @@
+@model VeterinaryClinicManagementSystem.Models.ClinicWorkingHour
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Çalışma Aralığını Sil";
+    var turkishCulture = CultureInfo.GetCultureInfo("tr-TR");
+}
+
+<h2>Çalışma Aralığını Sil</h2>
+<p>Silme işleminden sonra klinik bu gün kapalı kabul edilir.</p>
+
+<dl class="row">
+    <dt class="col-sm-3">Gün</dt>
+    <dd class="col-sm-9">@turkishCulture.DateTimeFormat.GetDayName(Model.Day)</dd>
+    <dt class="col-sm-3">Çalışma Aralığı</dt>
+    <dd class="col-sm-9">
+        @Model.OpeningTime.ToString("HH:mm:ss", CultureInfo.InvariantCulture) –
+        @Model.ClosingTime.ToString("HH:mm:ss", CultureInfo.InvariantCulture)
+    </dd>
+</dl>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Sil</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>

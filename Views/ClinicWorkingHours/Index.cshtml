@@ -1,0 +1,46 @@
+@model IEnumerable<VeterinaryClinicManagementSystem.Models.ClinicWorkingHour>
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Klinik Çalışma Saatleri";
+    var turkishCulture = CultureInfo.GetCultureInfo("tr-TR");
+}
+
+<h2>Klinik Çalışma Saatleri</h2>
+<p>Çalışma aralığı tanımlanmayan günlerde klinik kapalıdır.</p>
+
+<a asp-action="Create" class="btn btn-primary mb-3">Yeni Çalışma Aralığı Ekle</a>
+
+@if (!Model.Any())
+{
+    <p>Henüz çalışma saati tanımlanmamıştır.</p>
+}
+else
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Gün</th>
+                <th>Açılış Saati</th>
+                <th>Kapanış Saati</th>
+                <th>İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var hour in Model)
+            {
+                <tr>
+                    <td>@turkishCulture.DateTimeFormat.GetDayName(hour.Day)</td>
+                    <td>@hour.OpeningTime.ToString("HH:mm:ss", CultureInfo.InvariantCulture)</td>
+                    <td>@hour.ClosingTime.ToString("HH:mm:ss", CultureInfo.InvariantCulture)</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@hour.Id" class="btn btn-warning btn-sm">Düzenle</a>
+                        <a asp-action="Delete" asp-route-id="@hour.Id" class="btn btn-danger btn-sm">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-controller="Admin" asp-action="Index" class="btn btn-secondary">Admin Paneli</a>

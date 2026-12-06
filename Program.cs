@@ -24,6 +24,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<ServiceService>();
 builder.Services.AddScoped<VeterinarianManagementService>();
 builder.Services.AddScoped<SpecializationService>();
+builder.Services.AddScoped<ClinicWorkingHoursService>();
 
 var app = builder.Build();
 

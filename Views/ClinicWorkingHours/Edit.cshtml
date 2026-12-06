@@ -1,0 +1,19 @@
+@model VeterinaryClinicManagementSystem.ViewModels.ClinicWorkingHourEditViewModel
+
+@{
+    ViewData["Title"] = "Çalışma Aralığını Düzenle";
+}
+
+<h2>Çalışma Aralığını Düzenle</h2>
+
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+    <input type="hidden" asp-for="Id" />
+    <partial name="_Fields" model="Model" />
+
+    <button type="submit" class="btn btn-primary">Güncelle</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
