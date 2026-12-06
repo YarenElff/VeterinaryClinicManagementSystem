@@ -72,6 +72,53 @@ namespace VeterinaryClinicManagementSystem.Controllers
         }
 
         [HttpGet]
+        public async Task<IActionResult> Services([FromRoute] int id)
+        {
+            var model = await _veterinarianService.GetServicesAsync(id);
+
+            if (model == null)
+            {
+                return NotFound();
+            }
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Services(
+            [FromRoute] int id, [FromForm] VeterinarianServicesViewModel model)
+        {
+            if (id != model.Id)
+            {
+                return BadRequest();
+            }
+
+            var page = await _veterinarianService.GetServicesAsync(id);
+
+            if (page == null)
+            {
+                return NotFound();
+            }
+
+            if (ModelState.IsValid)
+            {
+                var errorMessage = await _veterinarianService.UpdateServicesAsync(
+                    id, model.SelectedServiceIds);
+
+                if (errorMessage == null)
+                {
+                    return RedirectToAction(nameof(Index));
+                }
+
+                ModelState.AddModelError(string.Empty, errorMessage);
+            }
+
+            page.SelectedServiceIds = model.SelectedServiceIds;
+            return View(page);
+        }
+
+        [HttpGet]
         public IActionResult Create()
         {
             return View();

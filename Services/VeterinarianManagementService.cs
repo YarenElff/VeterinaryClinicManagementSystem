@@ -102,6 +102,71 @@ namespace VeterinaryClinicManagementSystem.Services
             return null;
         }
 
+        public async Task<VeterinarianServicesViewModel?> GetServicesAsync(int id)
+        {
+            var veterinarian = await GetByIdAsync(id);
+
+            if (veterinarian == null)
+            {
+                return null;
+            }
+
+            return new VeterinarianServicesViewModel
+            {
+                Id = veterinarian.Id,
+                VeterinarianName = $"{veterinarian.ApplicationUser.FirstName} {veterinarian.ApplicationUser.LastName}",
+                AvailableServices = await _context.Services
+                    .OrderBy(s => s.Name)
+                    .ToListAsync(),
+                SelectedServiceIds = await _context.VeterinarianServices
+                    .Where(vs => vs.VeterinarianId == id)
+                    .Select(vs => vs.ServiceId)
+                    .ToListAsync()
+            };
+        }
+
+        public async Task<string?> UpdateServicesAsync(
+            int id, IEnumerable<int> serviceIds)
+        {
+            var selectedIds = serviceIds.ToHashSet();
+
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+
+            if (!await _context.Veterinarians.AnyAsync(v => v.Id == id))
+            {
+                return "Veteriner bulunamadı.";
+            }
+
+            var validCount = await _context.Services
+                .CountAsync(s => selectedIds.Contains(s.Id));
+
+            if (validCount != selectedIds.Count)
+            {
+                return "Seçilen hizmetlerden en az biri geçersiz.";
+            }
+
+            var currentAssignments = await _context.VeterinarianServices
+                .Where(vs => vs.VeterinarianId == id)
+                .ToListAsync();
+
+            var currentIds = currentAssignments.Select(vs => vs.ServiceId).ToHashSet();
+
+            _context.VeterinarianServices.RemoveRange(
+                currentAssignments.Where(vs => !selectedIds.Contains(vs.ServiceId)));
+
+            _context.VeterinarianServices.AddRange(
+                selectedIds.Except(currentIds).Select(serviceId => new VeterinarianService
+                {
+                    VeterinarianId = id,
+                    ServiceId = serviceId
+                }));
+
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return null;
+        }
+
         public async Task<IdentityResult> CreateAsync(
         VeterinarianCreateViewModel model)
         {

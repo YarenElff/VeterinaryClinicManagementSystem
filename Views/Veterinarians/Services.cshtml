@@ -1,0 +1,44 @@
+@model VeterinaryClinicManagementSystem.ViewModels.VeterinarianServicesViewModel
+
+@{
+    ViewData["Title"] = "Veteriner Hizmetleri";
+}
+
+<h2>Veteriner Hizmetleri</h2>
+<p>@Model.VeterinarianName</p>
+
+<form asp-action="Services" asp-route-id="@Model.Id" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <fieldset class="mb-3">
+        <legend class="fs-5">Hizmetler</legend>
+
+        @if (Model.AvailableServices.Count == 0)
+        {
+            <p>Henüz hizmet eklenmemiştir.</p>
+        }
+
+        @foreach (var service in Model.AvailableServices)
+        {
+            var checkboxId = $"service-{service.Id}";
+
+            <div class="form-check">
+                <input type="checkbox"
+                       id="@checkboxId"
+                       name="@nameof(Model.SelectedServiceIds)"
+                       value="@service.Id"
+                       checked="@Model.SelectedServiceIds.Contains(service.Id)"
+                       class="form-check-input" />
+                <label for="@checkboxId" class="form-check-label">@service.Name</label>
+            </div>
+        }
+    </fieldset>
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
