@@ -1,0 +1,24 @@
+@model VeterinaryClinicManagementSystem.ViewModels.VaccinationFormViewModel
+
+@{
+    ViewData["Title"] = "Aşı Kaydını Sil";
+    var petId = Context.Request.Query["petId"].ToString();
+    var id = Context.Request.RouteValues["id"]?.ToString();
+}
+
+<h1 class="h2">Aşı Kaydını Sil</h1>
+<p>Bu aşı kaydını silmek istediğinizden emin misiniz?</p>
+
+<dl class="row">
+    <dt class="col-sm-3">Aşı Adı</dt>
+    <dd class="col-sm-9">@Model.VaccineName</dd>
+    <dt class="col-sm-3">Uygulama Tarihi</dt>
+    <dd class="col-sm-9">@Model.VaccinationDate?.ToString("dd.MM.yyyy")</dd>
+    <dt class="col-sm-3">Sonraki Doz Tarihi</dt>
+    <dd class="col-sm-9">@Model.NextDoseDate?.ToString("dd.MM.yyyy")</dd>
+</dl>
+
+<form asp-action="Delete" asp-route-petId="@petId" asp-route-id="@id" method="post">
+    <button type="submit" class="btn btn-danger">Sil</button>
+    <a asp-action="Index" asp-route-petId="@petId" class="btn btn-secondary">İptal</a>
+</form>

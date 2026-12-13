@@ -1,0 +1,52 @@
+@model IEnumerable<VeterinaryClinicManagementSystem.ViewModels.AppointmentListItemViewModel>
+
+@{
+    ViewData["Title"] = "Randevularım";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h2">Randevularım</h1>
+    <a asp-action="Create" class="btn btn-primary">Randevu Al</a>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success" role="alert">@successMessage</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz randevunuz bulunmuyor.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Hayvan</th>
+                    <th>Hizmet</th>
+                    <th>Veteriner</th>
+                    <th>Tarih ve Saat</th>
+                    <th>Süre</th>
+                    <th>Ücret</th>
+                    <th>Durum</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var appointment in Model)
+                {
+                    <tr>
+                        <td>@appointment.PetName</td>
+                        <td>@appointment.ServiceName</td>
+                        <td>@appointment.VeterinarianName</td>
+                        <td>@appointment.AppointmentDate.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@appointment.DurationMinutes dakika</td>
+                        <td>@appointment.Price.ToString("N2") TL</td>
+                        <td>@appointment.StatusText</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

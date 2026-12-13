@@ -1,0 +1,28 @@
+@model VeterinaryClinicManagementSystem.ViewModels.PetFormViewModel
+
+@{
+    ViewData["Title"] = "Hayvan Sil";
+    var petId = Context.Request.RouteValues["id"];
+}
+
+<h1 class="h2">Hayvan Sil</h1>
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<p>Bu hayvanı silmek istediğinizden emin misiniz? Aşı veya randevu kaydı varsa silme işlemi engellenir.</p>
+
+<dl class="row">
+    <dt class="col-sm-3">Ad</dt>
+    <dd class="col-sm-9">@Model.Name</dd>
+    <dt class="col-sm-3">Tür</dt>
+    <dd class="col-sm-9">@Model.Species</dd>
+    <dt class="col-sm-3">Irk</dt>
+    <dd class="col-sm-9">@Model.Breed</dd>
+    <dt class="col-sm-3">Doğum Tarihi</dt>
+    <dd class="col-sm-9">@Model.BirthDate?.ToString("dd.MM.yyyy")</dd>
+    <dt class="col-sm-3">Ağırlık</dt>
+    <dd class="col-sm-9">@Model.Weight?.ToString("N2") kg</dd>
+</dl>
+
+<form asp-action="Delete" asp-route-id="@petId" method="post">
+    <button type="submit" class="btn btn-danger">Sil</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>

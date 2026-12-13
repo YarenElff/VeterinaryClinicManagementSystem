@@ -1,0 +1,52 @@
+@model VeterinaryClinicManagementSystem.ViewModels.VeterinarianAvailabilityCreateViewModel
+@using System.Globalization
+
+@{
+    var turkishCulture = CultureInfo.GetCultureInfo("tr-TR");
+    var days = Enum.GetValues<DayOfWeek>()
+        .OrderBy(day => day == DayOfWeek.Sunday ? 7 : (int)day)
+        .Select(day => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(
+            turkishCulture.DateTimeFormat.GetDayName(day), day.ToString()));
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="mb-3">
+    <label asp-for="VeterinarianId" class="form-label"></label>
+    <select asp-for="VeterinarianId" asp-items="Model.Veterinarians" class="form-select">
+        <option value="">Veteriner seçiniz</option>
+    </select>
+    <span asp-validation-for="VeterinarianId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Day" class="form-label"></label>
+    <select asp-for="Day" asp-items="days" class="form-select">
+        <option value="">Gün seçiniz</option>
+    </select>
+    <span asp-validation-for="Day" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="StartTime" class="form-label"></label>
+    <input asp-for="StartTime" type="time" asp-format="{0:HH:mm}" step="60" class="form-control" />
+    <span asp-validation-for="StartTime" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="EndTime" class="form-label"></label>
+    <input asp-for="EndTime" type="time" asp-format="{0:HH:mm}" step="60" class="form-control" />
+    <span asp-validation-for="EndTime" class="text-danger"></span>
+</div>
+
+<script>
+    const availabilityStartInput = document.getElementById("StartTime");
+    const availabilityEndInput = document.getElementById("EndTime");
+    const validateAvailabilityTime = () => {
+        if (availabilityStartInput.value && availabilityEndInput.value &&
+            availabilityStartInput.value >= availabilityEndInput.value) {
+            availabilityStartInput.setCustomValidity("Başlangıç saati bitiş saatinden önce olmalıdır.");
+        } else {
+            availabilityStartInput.setCustomValidity("");
+        }
+    };
+    availabilityStartInput.addEventListener("input", validateAvailabilityTime);
+    availabilityEndInput.addEventListener("input", validateAvailabilityTime);
+</script>

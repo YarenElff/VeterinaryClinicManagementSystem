@@ -1,0 +1,18 @@
+@model VeterinaryClinicManagementSystem.ViewModels.VaccinationFormViewModel
+
+@{
+    ViewData["Title"] = "Aşı Kaydı Ekle";
+    var petId = Context.Request.Query["petId"].ToString();
+}
+
+<h1 class="h2">@ViewBag.PetName için Aşı Kaydı Ekle</h1>
+
+<form asp-action="Create" asp-route-petId="@petId" method="post">
+    <partial name="_VaccinationFormFields" model="Model" />
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" asp-route-petId="@petId" class="btn btn-secondary">İptal</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
