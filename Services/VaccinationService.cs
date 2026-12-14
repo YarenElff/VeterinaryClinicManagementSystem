@@ -82,6 +82,30 @@ namespace VeterinaryClinicManagementSystem.Services
             return true;
         }
 
+        public async Task<int?> CreateAndGetIdAsync(
+            int petId, string ownerId, VaccinationFormViewModel model)
+        {
+            var ownsPet = await _context.Pets
+                .AnyAsync(pet => pet.Id == petId && pet.OwnerId == ownerId);
+
+            if (!ownsPet)
+            {
+                return null;
+            }
+
+            var vaccination = new Vaccination
+            {
+                PetId = petId,
+                VaccineName = model.VaccineName.Trim(),
+                VaccinationDate = model.VaccinationDate!.Value,
+                NextDoseDate = model.NextDoseDate!.Value
+            };
+
+            _context.Vaccinations.Add(vaccination);
+            await _context.SaveChangesAsync();
+            return vaccination.Id;
+        }
+
         public async Task<bool> UpdateAsync(
             int petId, int id, string ownerId, VaccinationFormViewModel model)
         {
