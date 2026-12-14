@@ -45,6 +45,121 @@ namespace VeterinaryClinicManagementSystem.Services
                 .ToListAsync();
         }
 
+        public async Task<List<AppointmentManagementListItemViewModel>> GetForManagementAsync(
+            string applicationUserId, bool isAdmin)
+        {
+            var appointments = _context.Appointments.AsNoTracking();
+            if (!isAdmin)
+            {
+                appointments = appointments.Where(appointment =>
+                    appointment.Veterinarian.ApplicationUserId == applicationUserId);
+            }
+
+            return await appointments
+                .OrderByDescending(appointment => appointment.AppointmentDate)
+                .Select(appointment => new AppointmentManagementListItemViewModel
+                {
+                    Id = appointment.Id,
+                    PetName = appointment.Pet.Name,
+                    OwnerName = $"{appointment.Pet.Owner.FirstName} {appointment.Pet.Owner.LastName}",
+                    VeterinarianName = $"{appointment.Veterinarian.ApplicationUser.FirstName} {appointment.Veterinarian.ApplicationUser.LastName}",
+                    ServiceName = appointment.Service.Name,
+                    AppointmentDate = appointment.AppointmentDate,
+                    DurationMinutes = appointment.DurationMinutes,
+                    Price = appointment.Price,
+                    Status = appointment.Status,
+                    ExaminationNote = isAdmin ? null : appointment.ExaminationNote,
+                    CanEditNote = !isAdmin && appointment.Status == AppointmentStatus.Completed
+                })
+                .ToListAsync();
+        }
+
+        public async Task<(bool Found, bool Forbidden, bool InvalidState)> DecideAsync(
+            int appointmentId, string applicationUserId, bool isAdmin, AppointmentStatus decision)
+        {
+            if (decision is not (AppointmentStatus.Approved or AppointmentStatus.Rejected))
+            {
+                return (true, false, true);
+            }
+
+            var appointment = await _context.Appointments
+                .Include(item => item.Veterinarian)
+                .FirstOrDefaultAsync(item => item.Id == appointmentId);
+
+            if (appointment == null)
+            {
+                return (false, false, false);
+            }
+
+            if (!isAdmin && appointment.Veterinarian.ApplicationUserId != applicationUserId)
+            {
+                return (true, true, false);
+            }
+
+            if (appointment.Status != AppointmentStatus.Pending)
+            {
+                return (true, false, true);
+            }
+
+            appointment.Status = decision;
+            await _context.SaveChangesAsync();
+            return (true, false, false);
+        }
+
+        public async Task<(bool Found, bool InvalidState, ExaminationNoteViewModel? Model)>
+            GetExaminationNoteAsync(int appointmentId, string veterinarianUserId)
+        {
+            var appointment = await _context.Appointments
+                .AsNoTracking()
+                .Where(item => item.Id == appointmentId &&
+                    item.Veterinarian.ApplicationUserId == veterinarianUserId)
+                .Select(item => new ExaminationNoteViewModel
+                {
+                    AppointmentId = item.Id,
+                    ExaminationNote = item.ExaminationNote,
+                    PetName = item.Pet.Name,
+                    ServiceName = item.Service.Name,
+                    AppointmentDate = item.AppointmentDate
+                })
+                .FirstOrDefaultAsync();
+
+            if (appointment == null)
+            {
+                return (false, false, null);
+            }
+
+            var isCompleted = await _context.Appointments
+                .AnyAsync(item => item.Id == appointmentId &&
+                    item.Veterinarian.ApplicationUserId == veterinarianUserId &&
+                    item.Status == AppointmentStatus.Completed);
+            return isCompleted
+                ? (true, false, appointment)
+                : (true, true, null);
+        }
+
+        public async Task<(bool Found, bool InvalidState)> SaveExaminationNoteAsync(
+            int appointmentId, string veterinarianUserId, string? examinationNote)
+        {
+            var appointment = await _context.Appointments
+                .Include(item => item.Veterinarian)
+                .FirstOrDefaultAsync(item => item.Id == appointmentId &&
+                    item.Veterinarian.ApplicationUserId == veterinarianUserId);
+
+            if (appointment == null)
+            {
+                return (false, false);
+            }
+
+            if (appointment.Status != AppointmentStatus.Completed)
+            {
+                return (true, true);
+            }
+
+            appointment.ExaminationNote = examinationNote?.Trim();
+            await _context.SaveChangesAsync();
+            return (true, false);
+        }
+
         public async Task<AppointmentCreateViewModel> GetCreateViewModelAsync(string ownerId)
         {
             var pets = await _petService.GetForOwnerAsync(ownerId);

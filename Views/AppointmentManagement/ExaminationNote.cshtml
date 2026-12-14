@@ -1,0 +1,30 @@
+@model VeterinaryClinicManagementSystem.ViewModels.ExaminationNoteViewModel
+
+@{
+    ViewData["Title"] = "Muayene Notu";
+    var id = ViewContext.RouteData.Values["id"];
+}
+
+<h1 class="h2">Muayene Notu</h1>
+<dl class="row">
+    <dt class="col-sm-3">Hayvan</dt>
+    <dd class="col-sm-9">@Model.PetName</dd>
+    <dt class="col-sm-3">Hizmet</dt>
+    <dd class="col-sm-9">@Model.ServiceName</dd>
+    <dt class="col-sm-3">Randevu Tarihi</dt>
+    <dd class="col-sm-9">@Model.AppointmentDate.ToString("dd.MM.yyyy HH:mm")</dd>
+</dl>
+
+<form asp-action="ExaminationNote" asp-route-id="@id" method="post">
+    <div class="mb-3">
+        <label asp-for="ExaminationNote" class="form-label"></label>
+        <textarea asp-for="ExaminationNote" class="form-control" rows="5"></textarea>
+        <span asp-validation-for="ExaminationNote" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-secondary">Randevu Listesi</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
