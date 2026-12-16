@@ -205,6 +205,92 @@ namespace VeterinaryClinicManagementSystem.Services
             return await _petService.GetByOwnerAsync(petId, ownerId) != null;
         }
 
+        public async Task<List<AvailableAppointmentSlot>> GetAvailableSlotsAsync(
+            DateOnly date, int serviceId, int? veterinarianId = null)
+        {
+            var service = await _context.Services.AsNoTracking()
+                .Where(item => item.Id == serviceId && item.DurationMinutes > 0)
+                .Select(item => new { item.DurationMinutes })
+                .FirstOrDefaultAsync();
+            if (service == null || date < DateOnly.FromDateTime(DateTime.Today))
+            {
+                return [];
+            }
+
+            var day = date.DayOfWeek;
+            var openingHours = await _context.ClinicWorkingHours.AsNoTracking()
+                .Where(item => item.Day == day)
+                .Select(item => new { item.OpeningTime, item.ClosingTime })
+                .ToListAsync();
+            var veterinarians = await _context.VeterinarianAvailabilities.AsNoTracking()
+                .Where(item => item.Day == day &&
+                    (!veterinarianId.HasValue || item.VeterinarianId == veterinarianId.Value))
+                .Select(item => new
+                {
+                    item.VeterinarianId,
+                    item.StartTime,
+                    item.EndTime,
+                    Name = $"{item.Veterinarian.ApplicationUser.FirstName} {item.Veterinarian.ApplicationUser.LastName}"
+                })
+                .ToListAsync();
+            var canProvide = await _context.VeterinarianServices.AsNoTracking()
+                .Where(item => item.ServiceId == serviceId)
+                .Select(item => item.VeterinarianId)
+                .ToListAsync();
+            var matchingVeterinarians = veterinarians
+                .Where(item => canProvide.Contains(item.VeterinarianId))
+                .ToList();
+            var dayStart = date.ToDateTime(TimeOnly.MinValue);
+            var dayEnd = dayStart.AddDays(1);
+            var appointments = await _context.Appointments.AsNoTracking()
+                .Where(item => item.AppointmentDate < dayEnd &&
+                    item.AppointmentDate.AddMinutes(item.DurationMinutes) > dayStart &&
+                    BlockingStatuses.Contains(item.Status))
+                .Select(item => new
+                {
+                    item.VeterinarianId,
+                    item.AppointmentDate,
+                    item.DurationMinutes
+                })
+                .ToListAsync();
+
+            var result = new List<AvailableAppointmentSlot>();
+            foreach (var availability in matchingVeterinarians)
+            {
+                foreach (var clinicHours in openingHours)
+                {
+                    var earliest = availability.StartTime > clinicHours.OpeningTime
+                        ? availability.StartTime : clinicHours.OpeningTime;
+                    var latest = availability.EndTime < clinicHours.ClosingTime
+                        ? availability.EndTime : clinicHours.ClosingTime;
+                    // Candidate slots follow the existing UI's 30-minute appointment increments.
+                    var intervalTicks = TimeSpan.TicksPerMinute * 30;
+                    var firstSlotTicks = ((earliest.Ticks + intervalTicks - 1) / intervalTicks) * intervalTicks;
+                    if (firstSlotTicks > TimeOnly.MaxValue.Ticks)
+                    {
+                        continue;
+                    }
+                    var slot = new TimeOnly(firstSlotTicks);
+                    while (slot.AddMinutes(service.DurationMinutes) <= latest)
+                    {
+                        var start = date.ToDateTime(slot);
+                        var end = start.AddMinutes(service.DurationMinutes);
+                        if (start > DateTime.Now && !appointments.Any(item =>
+                                item.VeterinarianId == availability.VeterinarianId &&
+                                item.AppointmentDate < end &&
+                                item.AppointmentDate.AddMinutes(item.DurationMinutes) > start))
+                        {
+                            result.Add(new AvailableAppointmentSlot(
+                                availability.VeterinarianId, availability.Name, start));
+                        }
+                        slot = slot.AddMinutes(30);
+                    }
+                }
+            }
+
+            return result.OrderBy(item => item.Start).ThenBy(item => item.VeterinarianName).ToList();
+        }
+
         public async Task<(bool PetFound, string? Error)> CreateAsync(
             string ownerId, AppointmentCreateViewModel model)
         {
@@ -333,4 +419,7 @@ namespace VeterinaryClinicManagementSystem.Services
             return (true, null);
         }
     }
+
+    public sealed record AvailableAppointmentSlot(
+        int VeterinarianId, string VeterinarianName, DateTime Start);
 }

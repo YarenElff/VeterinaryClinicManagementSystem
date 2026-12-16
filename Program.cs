@@ -3,6 +3,7 @@ using VeterinaryClinicManagementSystem.Data;
 using Microsoft.AspNetCore.Identity;
 using VeterinaryClinicManagementSystem.Models;
 using VeterinaryClinicManagementSystem.Services;
+using VeterinaryClinicManagementSystem.Mcp;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -13,6 +14,12 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .AddAuthorizationFilters()
+    .WithTools<ClinicMcpTools>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -54,6 +61,8 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 app.MapControllers();
+app.MapMcp("/mcp").RequireAuthorization(policy =>
+    policy.RequireRole("Uye"));
 
 using (var scope = app.Services.CreateScope())
 {

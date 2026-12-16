@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "veterinary-clinic": {
+      "type": "http",
+      "url": "http://localhost:5007/mcp",
+      "protocolEra": "modern"
+    }
+  }
+}
