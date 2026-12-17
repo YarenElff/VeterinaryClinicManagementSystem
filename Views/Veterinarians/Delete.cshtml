@@ -4,42 +4,30 @@
     ViewData["Title"] = "Veteriner Sil";
 }
 
-<h2>Veteriner Sil</h2>
+<section class="admin-form-page">
+    <header class="admin-page-heading">
+        <div>
+            <span class="admin-eyebrow">Klinik ekibi</span>
+            <h1>Veteriner Kaydını Sil</h1>
+            <p>Silme işleminden önce hesap bilgilerini kontrol edin.</p>
+        </div>
+    </header>
 
-<p>Bu veterineri silmek istediğinizden emin misiniz?</p>
-
-<div asp-validation-summary="ModelOnly"
-     class="text-danger"></div>
-
-<dl class="row">
-
-    <dt class="col-sm-2">Ad</dt>
-    <dd class="col-sm-10">
-        @Model.ApplicationUser.FirstName
-    </dd>
-
-    <dt class="col-sm-2">Soyad</dt>
-    <dd class="col-sm-10">
-        @Model.ApplicationUser.LastName
-    </dd>
-
-    <dt class="col-sm-2">E-posta</dt>
-    <dd class="col-sm-10">
-        @Model.ApplicationUser.Email
-    </dd>
-
-</dl>
-
-<form asp-action="Delete"
-      asp-route-id="@Model.Id"
-      method="post">
-
-    <button type="submit" class="btn btn-danger">
-        Sil
-    </button>
-
-    <a asp-action="Index" class="btn btn-secondary">
-        İptal
-    </a>
-
-</form>
+    <div class="card admin-form-card admin-delete-card">
+        <div class="admin-delete-warning">
+            <strong>@Model.ApplicationUser.FirstName @Model.ApplicationUser.LastName kaydını silmek üzeresiniz.</strong>
+            <span>Veterinerin bağlı kayıtları varsa silme işlemi engellenebilir.</span>
+        </div>
+        <dl class="admin-confirmation-details">
+            <div>
+                <dt>E-posta</dt>
+                <dd>@Model.ApplicationUser.Email</dd>
+            </div>
+        </dl>
+        <div asp-validation-summary="ModelOnly" class="text-danger mt-3"></div>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="admin-form-actions">
+            <button type="submit" class="btn btn-danger">Sil</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+        </form>
+    </div>
+</section>

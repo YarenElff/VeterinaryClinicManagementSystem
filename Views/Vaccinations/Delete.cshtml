@@ -6,19 +6,28 @@
     var id = Context.Request.RouteValues["id"]?.ToString();
 }
 
-<h1 class="h2">Aşı Kaydını Sil</h1>
-<p>Bu aşı kaydını silmek istediğinizden emin misiniz?</p>
+<section class="member-form-page">
+    <header class="member-page-heading">
+        <div>
+            <span class="member-eyebrow">Sağlık takibi</span>
+            <h1>Aşı kaydını sil</h1>
+            <p>Silme işlemini onaylamadan önce bilgileri kontrol edin.</p>
+        </div>
+    </header>
 
-<dl class="row">
-    <dt class="col-sm-3">Aşı Adı</dt>
-    <dd class="col-sm-9">@Model.VaccineName</dd>
-    <dt class="col-sm-3">Uygulama Tarihi</dt>
-    <dd class="col-sm-9">@Model.VaccinationDate?.ToString("dd.MM.yyyy")</dd>
-    <dt class="col-sm-3">Sonraki Doz Tarihi</dt>
-    <dd class="col-sm-9">@Model.NextDoseDate?.ToString("dd.MM.yyyy")</dd>
-</dl>
+    <div class="card member-form-card delete-confirmation-card">
+        <div class="delete-warning">
+            <strong>@Model.VaccineName kaydını silmek üzeresiniz.</strong>
+            <span>Bu işlem aşı kaydını kaldırır.</span>
+        </div>
+        <dl class="confirmation-details">
+            <div><dt>Uygulama Tarihi</dt><dd>@Model.VaccinationDate?.ToString("dd.MM.yyyy")</dd></div>
+            <div><dt>Sonraki Doz Tarihi</dt><dd>@Model.NextDoseDate?.ToString("dd.MM.yyyy")</dd></div>
+        </dl>
 
-<form asp-action="Delete" asp-route-petId="@petId" asp-route-id="@id" method="post">
-    <button type="submit" class="btn btn-danger">Sil</button>
-    <a asp-action="Index" asp-route-petId="@petId" class="btn btn-secondary">İptal</a>
-</form>
+        <form asp-action="Delete" asp-route-petId="@petId" asp-route-id="@id" method="post" class="member-form-actions">
+            <button type="submit" class="btn btn-danger">Sil</button>
+            <a asp-action="Index" asp-route-petId="@petId" class="btn btn-outline-secondary">İptal</a>
+        </form>
+    </div>
+</section>

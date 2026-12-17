@@ -5,75 +5,105 @@
     var isAdmin = User.IsInRole("Admin");
 }
 
-<h1 class="h2 mb-3">Randevu Yönetimi</h1>
+<section class="staff-page">
+    <header class="staff-page-heading">
+        <div>
+            <span class="staff-eyebrow">Günlük klinik akışı</span>
+            <h1>Randevu Yönetimi</h1>
+            <p>Randevuları, durumlarını ve muayene notlarını buradan takip edin.</p>
+        </div>
+    </header>
 
-@if (TempData["SuccessMessage"] is string successMessage)
-{
-    <div class="alert alert-success" role="alert">@successMessage</div>
-}
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="alert alert-success staff-alert" role="alert">@successMessage</div>
+    }
 
-@if (!Model.Any())
-{
-    <div class="alert alert-info">Yönetilecek randevu bulunmuyor.</div>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-bordered table-striped align-middle">
-            <thead>
-                <tr>
-                    <th>Hayvan</th>
-                    @if (isAdmin)
-                    {
-                        <th>Üye</th>
-                        <th>Veteriner</th>
-                    }
-                    <th>Hizmet</th>
-                    <th>Tarih ve Saat</th>
-                    <th>Süre</th>
-                    <th>Ücret</th>
-                    <th>Durum</th>
-                    <th>İşlemler</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var appointment in Model)
-                {
+    @if (!Model.Any())
+    {
+        <div class="staff-empty-state">
+            <div class="staff-empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <rect x="3.5" y="5" width="17" height="15" rx="2.5" />
+                    <path d="M7.5 3.5v3M16.5 3.5v3M3.5 9h17M8 13h3M8 16h6" />
+                </svg>
+            </div>
+            <h2>Yönetilecek randevu yok</h2>
+            <p>Yeni randevu talepleri bu listede görüntülenecek.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive staff-table-wrap">
+            <table class="table align-middle staff-table management-table">
+                <thead>
                     <tr>
-                        <td>@appointment.PetName</td>
+                        <th>Hayvan</th>
                         @if (isAdmin)
                         {
-                            <td>@appointment.OwnerName</td>
-                            <td>@appointment.VeterinarianName</td>
+                            <th>Üye</th>
+                            <th>Veteriner</th>
                         }
-                        <td>@appointment.ServiceName</td>
-                        <td>@appointment.AppointmentDate.ToString("dd.MM.yyyy HH:mm")</td>
-                        <td>@appointment.DurationMinutes dakika</td>
-                        <td>@appointment.Price.ToString("N2") TL</td>
-                        <td>@appointment.StatusText</td>
-                        <td>
-                            @if (appointment.Status == VeterinaryClinicManagementSystem.Models.AppointmentStatus.Pending)
-                            {
-                                <form asp-action="Approve" asp-route-id="@appointment.Id" method="post" class="d-inline">
-                                    <button type="submit" class="btn btn-success btn-sm">Onayla</button>
-                                </form>
-                                <form asp-action="Reject" asp-route-id="@appointment.Id" method="post" class="d-inline">
-                                    <button type="submit" class="btn btn-danger btn-sm">Reddet</button>
-                                </form>
-                            }
-                            @if (appointment.CanEditNote)
-                            {
-                                <a asp-action="ExaminationNote" asp-route-id="@appointment.Id" class="btn btn-primary btn-sm">Muayene Notu</a>
-                            }
-                            @if (appointment.Status == VeterinaryClinicManagementSystem.Models.AppointmentStatus.Completed &&
-                                !string.IsNullOrWhiteSpace(appointment.ExaminationNote))
-                            {
-                                <span class="d-block small mt-1">@appointment.ExaminationNote</span>
-                            }
-                        </td>
+                        <th>Hizmet</th>
+                        <th>Tarih ve Saat</th>
+                        <th>Süre</th>
+                        <th>Ücret</th>
+                        <th>Durum</th>
+                        <th>Muayene Notu</th>
+                        <th>İşlemler</th>
                     </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-}
+                </thead>
+                <tbody>
+                    @foreach (var appointment in Model)
+                    {
+                        <tr>
+                            <td class="staff-table-primary">@appointment.PetName</td>
+                            @if (isAdmin)
+                            {
+                                <td>@appointment.OwnerName</td>
+                                <td>@appointment.VeterinarianName</td>
+                            }
+                            <td>@appointment.ServiceName</td>
+                            <td class="staff-date-cell">@appointment.AppointmentDate.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@appointment.DurationMinutes dk.</td>
+                            <td>@appointment.Price.ToString("N2") TL</td>
+                            <td>
+                                <span class="status-badge status-@appointment.Status.ToString().ToLowerInvariant()">
+                                    @appointment.StatusText
+                                </span>
+                            </td>
+                            <td class="examination-note-cell">
+                                @if (appointment.Status == VeterinaryClinicManagementSystem.Models.AppointmentStatus.Completed &&
+                                    !string.IsNullOrWhiteSpace(appointment.ExaminationNote))
+                                {
+                                    <p class="examination-note-preview">@appointment.ExaminationNote</p>
+                                }
+                                else
+                                {
+                                    <span class="staff-muted-value">—</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="appointment-management-actions">
+                                    @if (appointment.Status == VeterinaryClinicManagementSystem.Models.AppointmentStatus.Pending)
+                                    {
+                                        <form asp-action="Approve" asp-route-id="@appointment.Id" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-appointment-approve">Onayla</button>
+                                        </form>
+                                        <form asp-action="Reject" asp-route-id="@appointment.Id" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-appointment-reject">Reddet</button>
+                                        </form>
+                                    }
+                                    @if (appointment.CanEditNote)
+                                    {
+                                        <a asp-action="ExaminationNote" asp-route-id="@appointment.Id" class="btn btn-sm btn-outline-primary">Notu Düzenle</a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

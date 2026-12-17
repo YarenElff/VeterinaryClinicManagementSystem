@@ -5,25 +5,45 @@
     var id = ViewContext.RouteData.Values["id"];
 }
 
-<h1 class="h2">Muayene Notu</h1>
-<dl class="row">
-    <dt class="col-sm-3">Hayvan</dt>
-    <dd class="col-sm-9">@Model.PetName</dd>
-    <dt class="col-sm-3">Hizmet</dt>
-    <dd class="col-sm-9">@Model.ServiceName</dd>
-    <dt class="col-sm-3">Randevu Tarihi</dt>
-    <dd class="col-sm-9">@Model.AppointmentDate.ToString("dd.MM.yyyy HH:mm")</dd>
-</dl>
+<section class="staff-form-page">
+    <header class="staff-page-heading">
+        <div>
+            <span class="staff-eyebrow">Tamamlanan randevu</span>
+            <h1>Muayene Notu</h1>
+            <p>Muayene notunu kaydedin veya mevcut notu güncelleyin.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-soft">Randevu Listesine Dön</a>
+    </header>
 
-<form asp-action="ExaminationNote" asp-route-id="@id" method="post">
-    <div class="mb-3">
-        <label asp-for="ExaminationNote" class="form-label"></label>
-        <textarea asp-for="ExaminationNote" class="form-control" rows="5"></textarea>
-        <span asp-validation-for="ExaminationNote" class="text-danger"></span>
+    <div class="card staff-form-card">
+        <dl class="staff-appointment-summary">
+            <div>
+                <dt>Hayvan</dt>
+                <dd>@Model.PetName</dd>
+            </div>
+            <div>
+                <dt>Hizmet</dt>
+                <dd>@Model.ServiceName</dd>
+            </div>
+            <div>
+                <dt>Randevu Tarihi</dt>
+                <dd>@Model.AppointmentDate.ToString("dd.MM.yyyy HH:mm")</dd>
+            </div>
+        </dl>
+
+        <form asp-action="ExaminationNote" asp-route-id="@id" method="post">
+            <div class="staff-form-field">
+                <label asp-for="ExaminationNote" class="form-label"></label>
+                <textarea asp-for="ExaminationNote" class="form-control staff-note-input" rows="7"></textarea>
+                <span asp-validation-for="ExaminationNote" class="text-danger"></span>
+            </div>
+            <div class="staff-form-actions">
+                <button type="submit" class="btn btn-primary">Muayene Notunu Kaydet</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+            </div>
+        </form>
     </div>
-    <button type="submit" class="btn btn-primary">Kaydet</button>
-    <a asp-action="Index" class="btn btn-secondary">Randevu Listesi</a>
-</form>
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

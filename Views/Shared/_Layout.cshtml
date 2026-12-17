@@ -1,90 +1,93 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - VeterinaryClinicManagementSystem</title>
+    <title>@ViewData["Title"] - Veteriner Kliniği</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/VeterinaryClinicManagementSystem.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">VeterinaryClinicManagementSystem</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg clinic-navbar" aria-label="Ana menü">
+            <div class="container site-container">
+                <a class="navbar-brand clinic-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" fill="none">
+                            <path d="M16 27s-9.5-5.7-9.5-13.1A5.4 5.4 0 0 1 16 10.3a5.4 5.4 0 0 1 9.5 3.6C25.5 21.3 16 27 16 27Z" />
+                            <path d="M12.1 16.2h2.6l1.4-2.7 2.1 5.2 1.4-2.5h2.3" />
+                        </svg>
+                    </span>
+                    <span class="brand-copy">
+                        <span class="brand-name">Pati Kliniği</span>
+                        <span class="brand-caption">Hasta ve randevu yönetimi</span>
+                    </span>
+                </a>
+
+                <button class="navbar-toggler clinic-toggler" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#clinicNavigation"
+                        aria-controls="clinicNavigation" aria-expanded="false" aria-label="Menüyü aç veya kapat">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+
+                <div class="collapse navbar-collapse" id="clinicNavigation">
+                    <ul class="navbar-nav clinic-nav ms-auto align-items-lg-center">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                        </li>
                         @if (User.IsInRole("Uye"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Pets" asp-action="Index">Hayvanlarım</a>
+                                <a class="nav-link" asp-controller="Pets" asp-action="Index">Hayvanlarım</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Appointments" asp-action="Index">Randevularım</a>
+                                <a class="nav-link" asp-controller="Appointments" asp-action="Index">Randevularım</a>
                             </li>
                         }
                         @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="AppointmentManagement" asp-action="Index">Randevu Yönetimi</a>
+                                <a class="nav-link" asp-controller="AppointmentManagement" asp-action="Index">Randevu Yönetimi</a>
                             </li>
                         }
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
                         </li>
                     </ul>
-                    <ul class="navbar-nav">
-    @if (User.Identity?.IsAuthenticated == true)
-    {
-        <li class="nav-item">
-            <form asp-controller="Account"
-                  asp-action="Logout" method="post">
-                <button type="submit"
-                        class="nav-link btn btn-link text-dark">
-                    Çıkış Yap
-                </button>
-            </form>
-        </li>
-    }
-    else
-    {
-        <li class="nav-item">
-            <a class="nav-link text-dark"
-               asp-controller="Account"
-               asp-action="Register">Kayıt Ol</a>
-        </li>
 
-        <li class="nav-item">
-            <a class="nav-link text-dark"
-               asp-controller="Account"
-               asp-action="Login">Giriş Yap</a>
-        </li>
-    }
-</ul>
+                    <div class="account-actions">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                <button type="submit" class="btn btn-outline-primary">Çıkış Yap</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="btn btn-link account-login" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+                            <a class="btn btn-primary" asp-controller="Account" asp-action="Register">Kayıt Ol</a>
+                        }
+                    </div>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - VeterinaryClinicManagementSystem - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <main role="main" class="site-main">
+        <div class="container site-container">
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container site-container footer-content">
+            <span>&copy; @DateTime.Now.Year Pati Kliniği</span>
+            <a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik ve kullanım</a>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

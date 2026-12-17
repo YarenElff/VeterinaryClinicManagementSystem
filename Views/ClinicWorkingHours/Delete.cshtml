@@ -6,20 +6,32 @@
     var turkishCulture = CultureInfo.GetCultureInfo("tr-TR");
 }
 
-<h2>Çalışma Aralığını Sil</h2>
-<p>Silme işleminden sonra klinik bu gün kapalı kabul edilir.</p>
+<section class="admin-form-page">
+    <header class="admin-page-heading">
+        <div>
+            <span class="admin-eyebrow">Klinik tanımları</span>
+            <h1>Çalışma Aralığını Sil</h1>
+            <p>Silme işleminden sonra klinik bu gün kapalı kabul edilir.</p>
+        </div>
+    </header>
 
-<dl class="row">
-    <dt class="col-sm-3">Gün</dt>
-    <dd class="col-sm-9">@turkishCulture.DateTimeFormat.GetDayName(Model.Day)</dd>
-    <dt class="col-sm-3">Çalışma Aralığı</dt>
-    <dd class="col-sm-9">
-        @Model.OpeningTime.ToString("HH:mm:ss", CultureInfo.InvariantCulture) –
-        @Model.ClosingTime.ToString("HH:mm:ss", CultureInfo.InvariantCulture)
-    </dd>
-</dl>
-
-<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
-    <button type="submit" class="btn btn-danger">Sil</button>
-    <a asp-action="Index" class="btn btn-secondary">İptal</a>
-</form>
+    <div class="card admin-form-card admin-delete-card">
+        <div class="admin-delete-warning">
+            <strong>@turkishCulture.DateTimeFormat.GetDayName(Model.Day) çalışma aralığını silmek üzeresiniz.</strong>
+            <span>Silme işleminden sonra bu gün için çalışma saati tanımlı olmayacaktır.</span>
+        </div>
+        <dl class="admin-confirmation-details">
+            <div>
+                <dt>Çalışma Aralığı</dt>
+                <dd>
+                    @Model.OpeningTime.ToString("HH:mm:ss", CultureInfo.InvariantCulture) –
+                    @Model.ClosingTime.ToString("HH:mm:ss", CultureInfo.InvariantCulture)
+                </dd>
+            </div>
+        </dl>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="admin-form-actions">
+            <button type="submit" class="btn btn-danger">Sil</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+        </form>
+    </div>
+</section>

@@ -11,29 +11,31 @@
 
 <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-<div class="mb-3">
-    <label asp-for="VeterinarianId" class="form-label"></label>
-    <select asp-for="VeterinarianId" asp-items="Model.Veterinarians" class="form-select">
-        <option value="">Veteriner seçiniz</option>
-    </select>
-    <span asp-validation-for="VeterinarianId" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="Day" class="form-label"></label>
-    <select asp-for="Day" asp-items="days" class="form-select">
-        <option value="">Gün seçiniz</option>
-    </select>
-    <span asp-validation-for="Day" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="StartTime" class="form-label"></label>
-    <input asp-for="StartTime" type="time" asp-format="{0:HH:mm}" step="60" class="form-control" />
-    <span asp-validation-for="StartTime" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="EndTime" class="form-label"></label>
-    <input asp-for="EndTime" type="time" asp-format="{0:HH:mm}" step="60" class="form-control" />
-    <span asp-validation-for="EndTime" class="text-danger"></span>
+<div class="staff-form-grid">
+    <div class="staff-form-field">
+        <label asp-for="VeterinarianId" class="form-label"></label>
+        <select asp-for="VeterinarianId" asp-items="Model.Veterinarians" class="form-select">
+            <option value="">Veteriner seçiniz</option>
+        </select>
+        <span asp-validation-for="VeterinarianId" class="text-danger"></span>
+    </div>
+    <div class="staff-form-field">
+        <label asp-for="Day" class="form-label"></label>
+        <select asp-for="Day" asp-items="days" class="form-select">
+            <option value="">Gün seçiniz</option>
+        </select>
+        <span asp-validation-for="Day" class="text-danger"></span>
+    </div>
+    <div class="staff-form-field">
+        <label asp-for="StartTime" class="form-label"></label>
+        <input asp-for="StartTime" type="time" asp-format="{0:HH:mm}" step="60" class="form-control" />
+        <span asp-validation-for="StartTime" class="text-danger"></span>
+    </div>
+    <div class="staff-form-field">
+        <label asp-for="EndTime" class="form-label"></label>
+        <input asp-for="EndTime" type="time" asp-format="{0:HH:mm}" step="60" class="form-control" />
+        <span asp-validation-for="EndTime" class="text-danger"></span>
+    </div>
 </div>
 
 <script>

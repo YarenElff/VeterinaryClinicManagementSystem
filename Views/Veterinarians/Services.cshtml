@@ -4,40 +4,55 @@
     ViewData["Title"] = "Veteriner Hizmetleri";
 }
 
-<h2>Veteriner Hizmetleri</h2>
-<p>@Model.VeterinarianName</p>
+<section class="admin-form-page">
+    <header class="admin-page-heading">
+        <div>
+            <span class="admin-eyebrow">Veteriner yetkinlikleri</span>
+            <h1>Hizmetleri Düzenle</h1>
+            <p>@Model.VeterinarianName için verilebilecek hizmetleri seçin.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-soft">Veterinerlere Dön</a>
+    </header>
 
-<form asp-action="Services" asp-route-id="@Model.Id" method="post">
-    <input type="hidden" asp-for="Id" />
-    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="card admin-form-card">
+        <form asp-action="Services" asp-route-id="@Model.Id" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
 
-    <fieldset class="mb-3">
-        <legend class="fs-5">Hizmetler</legend>
+            <fieldset class="admin-checkbox-fieldset">
+                <legend>Hizmetler</legend>
+                @if (Model.AvailableServices.Count == 0)
+                {
+                    <p class="admin-choice-empty">Henüz hizmet eklenmemiştir.</p>
+                }
+                else
+                {
+                    <div class="admin-choice-grid">
+                        @foreach (var service in Model.AvailableServices)
+                        {
+                            var checkboxId = $"service-{service.Id}";
 
-        @if (Model.AvailableServices.Count == 0)
-        {
-            <p>Henüz hizmet eklenmemiştir.</p>
-        }
+                            <div class="admin-choice-row">
+                                <input type="checkbox"
+                                       id="@checkboxId"
+                                       name="@nameof(Model.SelectedServiceIds)"
+                                       value="@service.Id"
+                                       checked="@Model.SelectedServiceIds.Contains(service.Id)"
+                                       class="form-check-input" />
+                                <label for="@checkboxId" class="form-check-label">@service.Name</label>
+                            </div>
+                        }
+                    </div>
+                }
+            </fieldset>
 
-        @foreach (var service in Model.AvailableServices)
-        {
-            var checkboxId = $"service-{service.Id}";
-
-            <div class="form-check">
-                <input type="checkbox"
-                       id="@checkboxId"
-                       name="@nameof(Model.SelectedServiceIds)"
-                       value="@service.Id"
-                       checked="@Model.SelectedServiceIds.Contains(service.Id)"
-                       class="form-check-input" />
-                <label for="@checkboxId" class="form-check-label">@service.Name</label>
+            <div class="admin-form-actions">
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
             </div>
-        }
-    </fieldset>
-
-    <button type="submit" class="btn btn-primary">Kaydet</button>
-    <a asp-action="Index" class="btn btn-secondary">İptal</a>
-</form>
+        </form>
+    </div>
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

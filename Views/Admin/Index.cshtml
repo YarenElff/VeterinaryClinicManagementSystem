@@ -2,49 +2,56 @@
     ViewData["Title"] = "Admin Paneli";
 }
 
-<h2>Admin Paneli</h2>
+<section class="admin-dashboard">
+    <header class="admin-page-heading">
+        <div>
+            <span class="admin-eyebrow">Klinik yönetimi</span>
+            <h1>Admin Paneli</h1>
+            <p>Kliniğin temel tanımlarına ve günlük yönetim ekranlarına buradan ulaşın.</p>
+        </div>
+    </header>
 
-<p>Veteriner Kliniği Yönetim Paneline Hoş Geldiniz.</p>
+    <div class="admin-dashboard-grid">
+        <article class="card admin-dashboard-card">
+            <span class="admin-card-icon" aria-hidden="true">H</span>
+            <h2>Hizmet Yönetimi</h2>
+            <p>Kliniğin sunduğu hizmetleri, sürelerini ve ücretlerini yönetin.</p>
+            <a asp-controller="Services" asp-action="Index" class="admin-card-link">Hizmetlere Git <span aria-hidden="true">→</span></a>
+        </article>
 
-<div class="mt-3">
-    <a asp-controller="Services"
-       asp-action="Index"
-       class="btn btn-primary">
-        Hizmet Yönetimi
-    </a>
-</div>
-<div class="mt-3">
-    <a asp-controller="AppointmentManagement"
-       asp-action="Index"
-       class="btn btn-primary">
-        Randevu Yönetimi
-    </a>
-</div>
-<div class="mt-3">
-    <a asp-controller="Veterinarians"
-       asp-action="Index"
-       class="btn btn-primary">
-        Veteriner Yönetimi
-    </a>
-</div>
-<div class="mt-3">
-    <a asp-controller="Specializations"
-       asp-action="Index"
-       class="btn btn-primary">
-        Uzmanlık Alanı Yönetimi
-    </a>
-</div>
-<div class="mt-3">
-    <a asp-controller="ClinicWorkingHours"
-       asp-action="Index"
-       class="btn btn-primary">
-        Klinik Çalışma Saatleri
-    </a>
-</div>
-<div class="mt-3">
-    <a asp-controller="VeterinarianAvailabilities"
-       asp-action="Index"
-       class="btn btn-primary">
-        Veteriner Müsaitlik Saatleri
-    </a>
-</div>
+        <article class="card admin-dashboard-card">
+            <span class="admin-card-icon" aria-hidden="true">R</span>
+            <h2>Randevu Yönetimi</h2>
+            <p>Randevu taleplerini inceleyin ve güncel durumlarını takip edin.</p>
+            <a asp-controller="AppointmentManagement" asp-action="Index" class="admin-card-link">Randevulara Git <span aria-hidden="true">→</span></a>
+        </article>
+
+        <article class="card admin-dashboard-card">
+            <span class="admin-card-icon" aria-hidden="true">V</span>
+            <h2>Veteriner Yönetimi</h2>
+            <p>Veteriner hesaplarını ve bağlı hizmet/uzmanlık seçimlerini yönetin.</p>
+            <a asp-controller="Veterinarians" asp-action="Index" class="admin-card-link">Veterinerlere Git <span aria-hidden="true">→</span></a>
+        </article>
+
+        <article class="card admin-dashboard-card">
+            <span class="admin-card-icon" aria-hidden="true">U</span>
+            <h2>Uzmanlık Alanları</h2>
+            <p>Klinikte kullanılacak veteriner uzmanlık alanlarını düzenleyin.</p>
+            <a asp-controller="Specializations" asp-action="Index" class="admin-card-link">Uzmanlıklara Git <span aria-hidden="true">→</span></a>
+        </article>
+
+        <article class="card admin-dashboard-card">
+            <span class="admin-card-icon" aria-hidden="true">Ç</span>
+            <h2>Klinik Çalışma Saatleri</h2>
+            <p>Kliniğin haftalık açılış ve kapanış aralıklarını tanımlayın.</p>
+            <a asp-controller="ClinicWorkingHours" asp-action="Index" class="admin-card-link">Çalışma Saatlerine Git <span aria-hidden="true">→</span></a>
+        </article>
+
+        <article class="card admin-dashboard-card">
+            <span class="admin-card-icon" aria-hidden="true">M</span>
+            <h2>Veteriner Müsaitlikleri</h2>
+            <p>Veterinerlerin uygun gün ve saat aralıklarını düzenleyin.</p>
+            <a asp-controller="VeterinarianAvailabilities" asp-action="Index" class="admin-card-link">Müsaitliklere Git <span aria-hidden="true">→</span></a>
+        </article>
+    </div>
+</section>

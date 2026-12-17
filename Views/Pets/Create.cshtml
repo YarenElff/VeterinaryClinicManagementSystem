@@ -4,13 +4,26 @@
     ViewData["Title"] = "Hayvan Ekle";
 }
 
-<h1 class="h2">Hayvan Ekle</h1>
+<section class="member-form-page">
+    <header class="member-page-heading">
+        <div>
+            <span class="member-eyebrow">Hasta kaydı</span>
+            <h1>Yeni hayvan ekle</h1>
+            <p>Evcil dostunuzun temel bilgilerini girin.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-soft">Hayvanlarıma Dön</a>
+    </header>
 
-<form asp-action="Create" method="post">
-    <partial name="_PetFormFields" model="Model" />
-    <button type="submit" class="btn btn-primary">Kaydet</button>
-    <a asp-action="Index" class="btn btn-secondary">İptal</a>
-</form>
+    <div class="card member-form-card">
+        <form asp-action="Create" method="post">
+            <partial name="_PetFormFields" model="Model" />
+            <div class="member-form-actions">
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

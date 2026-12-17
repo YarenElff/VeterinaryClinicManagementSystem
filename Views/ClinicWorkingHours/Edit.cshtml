@@ -4,15 +4,27 @@
     ViewData["Title"] = "Çalışma Aralığını Düzenle";
 }
 
-<h2>Çalışma Aralığını Düzenle</h2>
+<section class="admin-form-page">
+    <header class="admin-page-heading">
+        <div>
+            <span class="admin-eyebrow">Klinik tanımları</span>
+            <h1>Çalışma Aralığını Düzenle</h1>
+            <p>Tanımlı gün ve saat aralığını güncelleyin.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-soft">Çalışma Saatlerine Dön</a>
+    </header>
 
-<form asp-action="Edit" asp-route-id="@Model.Id" method="post">
-    <input type="hidden" asp-for="Id" />
-    <partial name="_Fields" model="Model" />
-
-    <button type="submit" class="btn btn-primary">Güncelle</button>
-    <a asp-action="Index" class="btn btn-secondary">İptal</a>
-</form>
+    <div class="card admin-form-card">
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            <input type="hidden" asp-for="Id" />
+            <partial name="_Fields" model="Model" />
+            <div class="admin-form-actions">
+                <button type="submit" class="btn btn-primary">Güncelle</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

@@ -5,24 +5,31 @@
     var petId = Context.Request.RouteValues["id"];
 }
 
-<h1 class="h2">Hayvan Sil</h1>
-<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-<p>Bu hayvanı silmek istediğinizden emin misiniz? Aşı veya randevu kaydı varsa silme işlemi engellenir.</p>
+<section class="member-form-page">
+    <header class="member-page-heading">
+        <div>
+            <span class="member-eyebrow">Hasta kaydı</span>
+            <h1>Hayvan kaydını sil</h1>
+            <p>Silme işlemini onaylamadan önce bilgileri kontrol edin.</p>
+        </div>
+    </header>
 
-<dl class="row">
-    <dt class="col-sm-3">Ad</dt>
-    <dd class="col-sm-9">@Model.Name</dd>
-    <dt class="col-sm-3">Tür</dt>
-    <dd class="col-sm-9">@Model.Species</dd>
-    <dt class="col-sm-3">Irk</dt>
-    <dd class="col-sm-9">@Model.Breed</dd>
-    <dt class="col-sm-3">Doğum Tarihi</dt>
-    <dd class="col-sm-9">@Model.BirthDate?.ToString("dd.MM.yyyy")</dd>
-    <dt class="col-sm-3">Ağırlık</dt>
-    <dd class="col-sm-9">@Model.Weight?.ToString("N2") kg</dd>
-</dl>
+    <div class="card member-form-card delete-confirmation-card">
+        <div class="delete-warning">
+            <strong>@Model.Name kaydını silmek üzeresiniz.</strong>
+            <span>Aşı veya randevu kaydı varsa silme işlemi engellenir.</span>
+        </div>
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <dl class="confirmation-details">
+            <div><dt>Tür</dt><dd>@Model.Species</dd></div>
+            <div><dt>Irk</dt><dd>@Model.Breed</dd></div>
+            <div><dt>Doğum Tarihi</dt><dd>@Model.BirthDate?.ToString("dd.MM.yyyy")</dd></div>
+            <div><dt>Ağırlık</dt><dd>@Model.Weight?.ToString("N2") kg</dd></div>
+        </dl>
 
-<form asp-action="Delete" asp-route-id="@petId" method="post">
-    <button type="submit" class="btn btn-danger">Sil</button>
-    <a asp-action="Index" class="btn btn-secondary">İptal</a>
-</form>
+        <form asp-action="Delete" asp-route-id="@petId" method="post" class="member-form-actions">
+            <button type="submit" class="btn btn-danger">Sil</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+        </form>
+    </div>
+</section>

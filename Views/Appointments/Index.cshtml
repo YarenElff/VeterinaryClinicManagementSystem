@@ -4,49 +4,70 @@
     ViewData["Title"] = "Randevularım";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h2">Randevularım</h1>
-    <a asp-action="Create" class="btn btn-primary">Randevu Al</a>
-</div>
+<section class="member-page">
+    <header class="member-page-heading">
+        <div>
+            <span class="member-eyebrow">Ziyaret planı</span>
+            <h1>Randevularım</h1>
+            <p>Randevu taleplerinizi ve güncel durumlarını görüntüleyin.</p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary">Randevu Al</a>
+    </header>
 
-@if (TempData["SuccessMessage"] is string successMessage)
-{
-    <div class="alert alert-success" role="alert">@successMessage</div>
-}
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="alert alert-success member-alert" role="alert">@successMessage</div>
+    }
 
-@if (!Model.Any())
-{
-    <div class="alert alert-info">Henüz randevunuz bulunmuyor.</div>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-bordered table-striped align-middle">
-            <thead>
-                <tr>
-                    <th>Hayvan</th>
-                    <th>Hizmet</th>
-                    <th>Veteriner</th>
-                    <th>Tarih ve Saat</th>
-                    <th>Süre</th>
-                    <th>Ücret</th>
-                    <th>Durum</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var appointment in Model)
-                {
-                    <tr>
-                        <td>@appointment.PetName</td>
-                        <td>@appointment.ServiceName</td>
-                        <td>@appointment.VeterinarianName</td>
-                        <td>@appointment.AppointmentDate.ToString("dd.MM.yyyy HH:mm")</td>
-                        <td>@appointment.DurationMinutes dakika</td>
-                        <td>@appointment.Price.ToString("N2") TL</td>
-                        <td>@appointment.StatusText</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-}
+    @if (!Model.Any())
+    {
+        <div class="member-empty-state">
+            <div class="empty-state-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <rect x="3.5" y="5" width="17" height="15" rx="2.5" />
+                    <path d="M7.5 3.5v3M16.5 3.5v3M3.5 9h17M8 13h3M8 16h6" />
+                </svg>
+            </div>
+            <h2>Henüz randevunuz yok</h2>
+            <p>Evcil dostunuz için uygun bir ziyaret zamanı seçerek randevu talebi oluşturabilirsiniz.</p>
+            <a asp-action="Create" class="btn btn-primary">Randevu Talebi Oluştur</a>
+        </div>
+    }
+    else
+    {
+        <div class="appointment-card-list">
+            @foreach (var appointment in Model)
+            {
+                <article class="card appointment-card">
+                    <div class="appointment-card-heading">
+                        <div>
+                            <span class="appointment-pet-label">@appointment.PetName için</span>
+                            <h2>@appointment.ServiceName</h2>
+                        </div>
+                        <span class="status-badge status-@appointment.Status.ToString().ToLowerInvariant()">
+                            @appointment.StatusText
+                        </span>
+                    </div>
+                    <dl class="appointment-details">
+                        <div>
+                            <dt>Tarih ve saat</dt>
+                            <dd>@appointment.AppointmentDate.ToString("dd.MM.yyyy HH:mm")</dd>
+                        </div>
+                        <div>
+                            <dt>Veteriner</dt>
+                            <dd>@appointment.VeterinarianName</dd>
+                        </div>
+                        <div>
+                            <dt>Süre</dt>
+                            <dd>@appointment.DurationMinutes dakika</dd>
+                        </div>
+                        <div>
+                            <dt>Ücret</dt>
+                            <dd>@appointment.Price.ToString("N2") TL</dd>
+                        </div>
+                    </dl>
+                </article>
+            }
+        </div>
+    }
+</section>

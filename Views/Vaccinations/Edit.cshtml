@@ -6,13 +6,26 @@
     var id = Context.Request.RouteValues["id"]?.ToString();
 }
 
-<h1 class="h2">@ViewBag.PetName için Aşı Kaydını Düzenle</h1>
+<section class="member-form-page">
+    <header class="member-page-heading">
+        <div>
+            <span class="member-eyebrow">Sağlık takibi</span>
+            <h1>@ViewBag.PetName için aşı kaydını düzenle</h1>
+            <p>Aşı tarihlerini ve kayıt bilgilerini güncelleyin.</p>
+        </div>
+        <a asp-action="Index" asp-route-petId="@petId" class="btn btn-soft">Aşı Kayıtlarına Dön</a>
+    </header>
 
-<form asp-action="Edit" asp-route-petId="@petId" asp-route-id="@id" method="post">
-    <partial name="_VaccinationFormFields" model="Model" />
-    <button type="submit" class="btn btn-primary">Güncelle</button>
-    <a asp-action="Index" asp-route-petId="@petId" class="btn btn-secondary">İptal</a>
-</form>
+    <div class="card member-form-card">
+        <form asp-action="Edit" asp-route-petId="@petId" asp-route-id="@id" method="post">
+            <partial name="_VaccinationFormFields" model="Model" />
+            <div class="member-form-actions">
+                <button type="submit" class="btn btn-primary">Güncelle</button>
+                <a asp-action="Index" asp-route-petId="@petId" class="btn btn-outline-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

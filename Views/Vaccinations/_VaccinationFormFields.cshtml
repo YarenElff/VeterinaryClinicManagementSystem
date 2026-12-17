@@ -2,20 +2,22 @@
 
 <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-<div class="mb-3">
-    <label asp-for="VaccineName" class="form-label"></label>
-    <input asp-for="VaccineName" class="form-control" />
-    <span asp-validation-for="VaccineName" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="VaccinationDate" class="form-label"></label>
-    <input asp-for="VaccinationDate" type="date" class="form-control" />
-    <span asp-validation-for="VaccinationDate" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="NextDoseDate" class="form-label"></label>
-    <input asp-for="NextDoseDate" type="date" min="@Model.VaccinationDate?.ToString("yyyy-MM-dd")" class="form-control" />
-    <span asp-validation-for="NextDoseDate" class="text-danger"></span>
+<div class="member-form-grid">
+    <div class="form-field form-field-wide">
+        <label asp-for="VaccineName" class="form-label"></label>
+        <input asp-for="VaccineName" class="form-control" />
+        <span asp-validation-for="VaccineName" class="text-danger"></span>
+    </div>
+    <div class="form-field">
+        <label asp-for="VaccinationDate" class="form-label"></label>
+        <input asp-for="VaccinationDate" type="date" class="form-control" />
+        <span asp-validation-for="VaccinationDate" class="text-danger"></span>
+    </div>
+    <div class="form-field">
+        <label asp-for="NextDoseDate" class="form-label"></label>
+        <input asp-for="NextDoseDate" type="date" min="@Model.VaccinationDate?.ToString("yyyy-MM-dd")" class="form-control" />
+        <span asp-validation-for="NextDoseDate" class="text-danger"></span>
+    </div>
 </div>
 
 <script>

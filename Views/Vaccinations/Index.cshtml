@@ -4,49 +4,66 @@
     ViewData["Title"] = "Aşı Kayıtları";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <div>
-        <h1 class="h2">@Model.PetName için Aşı Kayıtları</h1>
-        <a asp-controller="Pets" asp-action="Index" class="link-secondary">Hayvanlarıma dön</a>
-    </div>
-    <a asp-action="Create" asp-route-petId="@Model.PetId" class="btn btn-primary">Aşı Kaydı Ekle</a>
-</div>
+<section class="member-page">
+    <header class="member-page-heading">
+        <div>
+            <span class="member-eyebrow">Sağlık takibi</span>
+            <h1>@Model.PetName için aşı kayıtları</h1>
+            <a asp-controller="Pets" asp-action="Index" class="member-back-link">Hayvanlarıma dön</a>
+        </div>
+        <a asp-action="Create" asp-route-petId="@Model.PetId" class="btn btn-primary">Aşı Kaydı Ekle</a>
+    </header>
 
-@if (TempData["SuccessMessage"] is string successMessage)
-{
-    <div class="alert alert-success" role="alert">@successMessage</div>
-}
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="alert alert-success member-alert" role="alert">@successMessage</div>
+    }
 
-@if (!Model.Vaccinations.Any())
-{
-    <div class="alert alert-info">Bu hayvan için kayıtlı aşı bulunmuyor.</div>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-bordered table-striped align-middle">
-            <thead>
-                <tr>
-                    <th>Aşı Adı</th>
-                    <th>Uygulama Tarihi</th>
-                    <th>Sonraki Doz Tarihi</th>
-                    <th>İşlemler</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var vaccination in Model.Vaccinations)
-                {
-                    <tr>
-                        <td>@vaccination.VaccineName</td>
-                        <td>@vaccination.VaccinationDate.ToString("dd.MM.yyyy")</td>
-                        <td>@vaccination.NextDoseDate.ToString("dd.MM.yyyy")</td>
-                        <td>
-                            <a asp-action="Edit" asp-route-petId="@Model.PetId" asp-route-id="@vaccination.Id" class="btn btn-warning btn-sm">Düzenle</a>
-                            <a asp-action="Delete" asp-route-petId="@Model.PetId" asp-route-id="@vaccination.Id" class="btn btn-danger btn-sm">Sil</a>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-}
+    @if (!Model.Vaccinations.Any())
+    {
+        <div class="member-empty-state">
+            <div class="empty-state-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 21s-7.5-4.5-7.5-10.4a4.3 4.3 0 0 1 7.5-2.9 4.3 4.3 0 0 1 7.5 2.9C19.5 16.5 12 21 12 21Z" />
+                    <path d="M8.5 12h2l1.5-2.5 2 5 1.5-2.5h1" />
+                </svg>
+            </div>
+            <h2>Henüz aşı kaydı yok</h2>
+            <p>@Model.PetName için eklenen aşılar ve sonraki doz tarihleri burada görüntülenecek.</p>
+            <a asp-action="Create" asp-route-petId="@Model.PetId" class="btn btn-primary">İlk Aşı Kaydını Ekle</a>
+        </div>
+    }
+    else
+    {
+        <div class="vaccination-card-list">
+            @foreach (var vaccination in Model.Vaccinations)
+            {
+                <article class="card vaccination-card">
+                    <div class="vaccination-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="m14.5 5.5 4 4M4 20l4.2-1 10.7-10.7a2.1 2.1 0 0 0-3-3L5.2 16 4 20Z" />
+                            <path d="m12.5 7.5 4 4" />
+                        </svg>
+                    </div>
+                    <div class="vaccination-card-content">
+                        <h2>@vaccination.VaccineName</h2>
+                        <dl class="vaccination-dates">
+                            <div>
+                                <dt>Uygulama tarihi</dt>
+                                <dd>@vaccination.VaccinationDate.ToString("dd.MM.yyyy")</dd>
+                            </div>
+                            <div>
+                                <dt>Sonraki doz</dt>
+                                <dd>@vaccination.NextDoseDate.ToString("dd.MM.yyyy")</dd>
+                            </div>
+                        </dl>
+                    </div>
+                    <div class="vaccination-card-actions">
+                        <a asp-action="Edit" asp-route-petId="@Model.PetId" asp-route-id="@vaccination.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                        <a asp-action="Delete" asp-route-petId="@Model.PetId" asp-route-id="@vaccination.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>

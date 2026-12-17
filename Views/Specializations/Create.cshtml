@@ -4,31 +4,31 @@
     ViewData["Title"] = "Uzmanlık Alanı Ekle";
 }
 
-<h2>Uzmanlık Alanı Ekle</h2>
+<section class="admin-form-page">
+    <header class="admin-page-heading">
+        <div>
+            <span class="admin-eyebrow">Klinik tanımları</span>
+            <h1>Uzmanlık Alanı Ekle</h1>
+            <p>Yeni uzmanlık alanı için bir ad belirleyin.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-soft">Uzmanlıklara Dön</a>
+    </header>
 
-<form asp-action="Create" method="post">
-
-    <div asp-validation-summary="ModelOnly"
-         class="text-danger"></div>
-
-    <div class="mb-3">
-        <label asp-for="Name" class="form-label"></label>
-
-        <input asp-for="Name" class="form-control" />
-
-        <span asp-validation-for="Name"
-              class="text-danger"></span>
+    <div class="card admin-form-card">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="admin-form-field">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            <div class="admin-form-actions">
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+            </div>
+        </form>
     </div>
-
-    <button type="submit" class="btn btn-primary">
-        Kaydet
-    </button>
-
-    <a asp-action="Index" class="btn btn-secondary">
-        İptal
-    </a>
-
-</form>
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
