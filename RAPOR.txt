@@ -1,0 +1,135 @@
+﻿Veteriner Kliniği Yönetim Sistemi – Proje Raporu
+Öğrenci No: b241200011
+Ad Soyad: Yaren Elif Demir
+Ders Grubu: A
+Proje Türü: Bireysel
+GitHub: https://github.com/YarenElff/VeterinaryClinicManagementSystem
+________________
+
+
+1. Proje Hakkında
+Veteriner Kliniği Yönetim Sistemi, veteriner kliniklerinin günlük işlemlerini dijital ortamda yönetebilmesi amacıyla geliştirilmiş ASP.NET Core MVC tabanlı bir web uygulamasıdır.
+Uygulama; klinik hizmetlerinin, veterinerlerin, uzmanlık alanlarının, evcil hayvanların, aşı kayıtlarının ve randevuların yönetilmesini sağlar.
+Sistem üç farklı kullanıcı rolüne sahiptir:
+* Admin: Klinik hizmetlerini ve veterinerleri yönetir, randevuları takip eder ve yönetim işlemlerini gerçekleştirir.
+* Veteriner: Kendisine atanan randevuları görüntüler, randevuları onaylar veya reddeder, tamamlanan muayeneler için muayene notu girer.
+* Üye: Sisteme kayıt olur, evcil hayvanlarını yönetir, uygun hizmet ve veteriner seçerek randevu talebi oluşturur ve aşı kayıtlarını takip eder.
+Uygulamada rol tabanlı yetkilendirme, form doğrulama, randevu uygunluk kontrolü ve kullanıcı sahipliği kontrolleri bulunmaktadır.
+Kullanılan Teknolojiler
+* ASP.NET Core MVC
+* C#
+* Entity Framework Core
+* Microsoft SQL / SQLite (proje yapılandırmasına bağlı veritabanı sağlayıcısı)
+* ASP.NET Core Identity
+* REST API
+* Model Context Protocol (MCP)
+* HTML, CSS, JavaScript
+* Bootstrap
+________________
+
+
+2. Veritabanı Modeli ve ER Diyagramı
+Veritabanı, Entity Framework Core kullanılarak modellenmiştir. Temel tablolar; kullanıcılar, klinikler, hizmetler, veterinerler, uzmanlık alanları, evcil hayvanlar, aşı kayıtları, randevular, veteriner müsaitlikleri ve muayene notlarından oluşmaktadır.
+Temel Varlıklar
+* Clinic: Klinik bilgilerini tutar.
+* Service: Klinik tarafından sunulan hizmetleri ve hizmet sürelerini tutar.
+* Veterinarian: Veteriner bilgilerini ve ilişkili kullanıcı hesabını tutar.
+* Specialization: Veterinerlerin uzmanlık alanlarını tanımlar.
+* Pet: Üyelere ait evcil hayvan bilgilerini tutar.
+* VaccinationRecord: Evcil hayvanların aşı geçmişini ve sonraki doz bilgilerini tutar.
+* Appointment: Randevu tarihi, hizmeti, veterineri, evcil hayvanı ve durumunu tutar.
+* VeterinarianAvailability: Veterinerlerin çalışma ve müsaitlik bilgilerini tutar.
+* ExaminationNote: Tamamlanan muayenelere ait veteriner notlarını tutar.
+ER Diyagramı
+Projenin Entity Framework Core modellerinden oluşturulan ER diyagramı aşağıda gösterilmiştir.
+Bu bölüme projede kullanılan gerçek ER diyagramı eklenmelidir.
+________________
+
+
+3. Uygulama Ekran Görüntüleri
+Uygulamanın farklı kullanıcı rollerine ait ekranları test edilmiştir.
+Ana Sayfa
+Ana sayfa, uygulamanın temel özelliklerine erişim sağlar.
+Admin Paneli
+Admin panelinden hizmetler, veterinerler ve randevular yönetilebilir.
+Veteriner Paneli
+Veterinerler kendilerine atanan randevuları görüntüleyebilir, onaylayabilir, reddedebilir ve muayene notu girebilir.
+Üye Paneli
+Üyeler evcil hayvanlarını yönetebilir, randevu oluşturabilir ve aşı kayıtlarını görüntüleyebilir.
+Bu başlıklara uygulamadan alınan gerçek ekran görüntüleri eklenmelidir.
+________________
+
+
+4. REST API Uçları ve Örnek İstek/Cevap
+Projede evcil hayvanlara ait aşı kayıtlarının yönetimi için REST API geliştirilmiştir.
+API uçları:
+HTTP Metodu
+	Uç Nokta
+	Açıklama
+	GET
+	/api/pets/{petId}/vaccinations
+	Evcil hayvanın aşı kayıtlarını listeler.
+	POST
+	/api/pets/{petId}/vaccinations
+	Yeni aşı kaydı oluşturur.
+	PUT
+	/api/pets/{petId}/vaccinations/{id}
+	Aşı kaydını günceller.
+	DELETE
+	/api/pets/{petId}/vaccinations/{id}
+	Aşı kaydını siler.
+	API, DTO kullanımı ve kullanıcı sahipliği kontrolleriyle çalışır. Yetkisiz kullanıcıların başka üyelere ait evcil hayvanların aşı kayıtlarına erişmesi engellenir.
+Örnek İstek
+POST /api/pets/1/vaccinations
+{
+  "vaccineName": "Kuduz Aşısı",
+  "applicationDate": "2026-12-18",
+  "nextDoseDate": "2027-12-18"
+}
+Not: İstek gövdesindeki alanlar örnektir; gerçek DTO alan adlarıyla eşleştirilmelidir.
+Örnek Başarılı Yanıt
+{
+  "id": 1,
+  "petId": 1,
+  "vaccineName": "Kuduz Aşısı",
+  "applicationDate": "2026-12-18",
+  "nextDoseDate": "2027-12-18"
+}
+Örnek yanıt açıklama amaçlıdır. Gerçek yanıt alanları API DTO'suna göre değişebilir. API, işlem sonucuna göre uygun HTTP durum kodlarını döndürür.
+________________
+
+
+5. Model Context Protocol (MCP) Araçları
+Projede Model Context Protocol (MCP) kullanılarak uygulamanın belirli işlevlerine MCP istemcileri üzerinden erişim sağlanmıştır.
+MCP sunucusu Streamable HTTP taşımasını kullanır ve /mcp adresinden hizmet verir.
+Geliştirilen MCP Araçları
+1. GetAvailableAppointmentTimes
+Belirtilen gün ve hizmet için uygun randevu başlangıç saatlerini listeler. İsteğe bağlı olarak veteriner filtresi uygulanabilir.
+2. GetMyPetVaccinationSchedule
+Giriş yapan üyenin kendi evcil hayvanına ait aşı geçmişini ve sonraki doz tarihlerini getirir.
+3. CreateAppointmentForMyPet
+Giriş yapan üyenin kendi evcil hayvanı için randevu talebi oluşturur. Randevu uygunluk ve sahiplik kontrollerinden geçirilir ve Bekliyor durumunda kaydedilir.
+Araçlar kullanıcı rolü ve sahiplik kontrolleriyle korunmaktadır.
+MCP İstemcisinden Gerçek Araç Çağrısı
+MCP sunucusu MCP Inspector kullanılarak test edilmiştir. Inspector üzerinden sunucuya bağlanılmış, üç araç listelenmiş ve GetAvailableAppointmentTimes aracı gerçek parametrelerle çağrılarak sonuç alınmıştır.
+Aşağıdaki ekran görüntüleri MCP istemci testini göstermektedir:
+* MCP araçlarının listelendiği ekran.
+* GetAvailableAppointmentTimes aracının çağrılması ve dönen sonucun ekranı.
+________________
+
+
+6. Sonuç
+Veteriner Kliniği Yönetim Sistemi kapsamında klinik yönetimi, kullanıcı rolleri, evcil hayvan kayıtları, aşı takibi ve randevu süreçleri tek bir web uygulamasında bir araya getirilmiştir.
+ASP.NET Core MVC ile geliştirilen uygulamada Entity Framework Core, Identity, REST API ve MCP teknolojileri kullanılmıştır. Rol tabanlı yetkilendirme, veri sahipliği kontrolleri, doğrulama mekanizmaları ve randevu uygunluk kontrolleri uygulanmıştır.
+Proje kapsamında hem web arayüzü hem de REST API ve MCP araçları test edilmiştir.
+GitHub Deposu: https://github.com/YarenElff/VeterinaryClinicManagementSystem
+  
+  
+  
+  
+
+
+
+
+
+MCP ÇIKTILARI EKRAN GÖRÜNTÜSÜ :
